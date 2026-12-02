@@ -17,5 +17,6 @@ Retail-Platform 1단계 플랫폼 설계(`docs/summary.md`, ADR)를 기준으로
 | 10 | [취소 · 망취소 재시도](10-취소-망취소-재시도.md) | 결정 | ADR-0021, 0051 |
 | 11 | [트랜잭션 경계 · 이벤트 기록](11-트랜잭션-경계.md) | 결정 | ADR-0003, 0053 |
 | 12 | [Payment ↔ VAN 원장 대사](12-원장-대사.md) | 결정 | — |
+| 13 | [Recovery 재시도 정책](13-Recovery-재시도.md) | 결정 | — |
 
 미룬 것 · 개선 후보: [backlog.md](backlog.md)
