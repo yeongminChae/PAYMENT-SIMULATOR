@@ -18,5 +18,6 @@ Retail-Platform 1단계 플랫폼 설계(`docs/summary.md`, ADR)를 기준으로
 | 11 | [트랜잭션 경계 · 이벤트 기록](11-트랜잭션-경계.md) | 결정 | ADR-0003, 0053 |
 | 12 | [Payment ↔ VAN 원장 대사](12-원장-대사.md) | 결정 | — |
 | 13 | [Recovery 재시도 정책](13-Recovery-재시도.md) | 결정 | — |
+| 14 | [확정기 하나로 · 사람 조회](14-확정기-조회.md) | 결정 | ADR-0003, 0053 |
 
 미룬 것 · 개선 후보: [backlog.md](backlog.md)
