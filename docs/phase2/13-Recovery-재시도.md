@@ -37,7 +37,11 @@ PENDING → RUNNING ─┬─ RESOLVED
                    ├─ WAITING_RECON ──(12 대사가 확정)──▶ RESOLVED
                    │        └──(대사로도 못 품 · 3일 경과)──▶ MANUAL_REVIEW
                    └─ MANUAL_REVIEW ──(관리자 재대기)──▶ PENDING
+
+어느 상태에서든 ──(사람 조회 충돌, 14 3.2)──▶ MANUAL_REVIEW   (RESOLVED도 다시 연다)
 ```
+
+- **사람 조회 충돌 (14 3.2):** Task가 없으면 `MANUAL_REVIEW`로 만들고, 있으면 상태와 관계없이 그 행을 `MANUAL_REVIEW`로 바꾼다. 이미 `MANUAL_REVIEW`면 상태는 그대로 두고 알림만 보낸다. 대상당 Task 1행 유니크(`UK_PAYMENT_RECOVERY_TASK_APPROVAL` · `_OPERATION`)는 그대로 둔다. 바꿀 때 `CLAIM_TOKEN` · `LEASE_EXPIRES_AT`을 비우므로, 실행 중(`RUNNING`)이던 워커의 완료 처리는 `CLAIM_TOKEN` 조건으로 빗나간다.
 
 - Worker가 다시 가져가지 않는다 (claim 대상 아님). 대사가 확정하면 대사 트랜잭션에서 `RESOLVED`로 바꾼다.
 - 대사가 "다른 확정 · 충돌"로 보고하거나, 3일이 지나도 대사가 풀지 못하면 `MANUAL_REVIEW`로 바꾸고 알린다 (05).
@@ -51,6 +55,8 @@ PENDING → RUNNING ─┬─ RESOLVED
 |---|---|
 | `PAYMENT_RECOVERY_TASK.RECOVERY_STATUS` | `WAITING_RECON` 추가 (CHECK · 상태별 컬럼 규칙: `NEXT_RETRY_AT` · `CLAIM_TOKEN` · `LEASE_EXPIRES_AT` 모두 NULL) |
 | `PAYMENT_RECOVERY_TASK` | `LAST_FAILURE_TYPE`, `FIRST_FAILED_AT` 추가 (유형별 기간 계산) |
+| `PAYMENT_RECOVERY_HISTORY` | **모든 상태 전환을 INSERT로 남긴다.** `FROM_STATUS` · `TO_STATUS` · `REASON`(예: `RETRY_EXHAUSTED`, `RECON_RESOLVED`, `INQUIRY_CONFLICT`, `ADMIN_REQUEUE`) 추가. 지금은 시도 결과(`TRY_NO` · `RESULT`)만 남긴다. 시도가 아닌 전환은 `TRY_NO`를 NULL로 둔다 (`TRY_NO`의 `NOT NULL`을 푼다. `UNIQUE (RECOVERY_TASK_ID, TRY_NO)`는 NULL끼리 겹쳐도 허용하고, `CHECK (TRY_NO > 0)`은 NULL이면 통과). 이력 행은 고치거나 지우지 않는다 |
+| Task 생성 (`RecoveryTaskMapper.xml`) | `ON CONFLICT DO NOTHING` 제거. 지금은 Task가 이미 있으면 충돌을 조용히 버려 `MANUAL_REVIEW` · 알림이 빠진다. 경로별로 "없으면 INSERT, 있으면 정해진 전환" (위 3장) |
 | `RecoveryRetryPolicy` | `canRetry(retryCount)` → `next(failureType, firstFailedAt, retryCount, now)`: 다음 시각 또는 `WAITING_RECON` |
 
 ## 5. 구현 작업
@@ -66,3 +72,5 @@ PENDING → RUNNING ─┬─ RESOLVED
 - `TERMINAL_CONFLICT` → 바로 `MANUAL_REVIEW` (지금과 같음)
 - `WAITING_RECON` 3일 경과 → `MANUAL_REVIEW` + 알림
 - `WAITING_RECON` 건을 운영 확정 → `RESOLVED`
+- `RESOLVED` Task가 있는 승인에서 사람 조회 충돌 → 같은 행이 `MANUAL_REVIEW`로 다시 열림, 새 행 없음, 알림
+- 전환마다 `PAYMENT_RECOVERY_HISTORY`에 `FROM_STATUS` → `TO_STATUS` 행이 쌓임
