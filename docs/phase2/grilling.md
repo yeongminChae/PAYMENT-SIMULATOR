@@ -3,7 +3,7 @@
 - 시작: 2026-12-14
 - 대상: `docs/phase2/` 00~15, backlog
 - 진행 방식: 라운드마다 지금 정할 수 있는 질문을 묻고, 답을 받은 뒤 다음 라운드로 넘어간다. 질문마다 추천안이 있다. "예"는 추천안을 받아들인다는 뜻이다.
-- 상태: **2라운드 끝 (Q10~Q12 답함). 3라운드 질문, 답 대기**
+- 상태: **질문 끝 (Q1~Q13 답함). 결정 요약 확인 대기. 확인 전에는 00~15와 코드를 고치지 않는다**
 
 빈 곳은 각 문서 안보다 **문서 사이**에 몰려 있다. 구현 순서와 의존 관계가 어긋나고, 상태 계기가 빠져 있고, 날짜 기준이 문서마다 다르다.
 
@@ -121,8 +121,32 @@ Q8로 이월 건은 다음 날 다시 묻는다. 그런데 ERP는 03:00에 "열�
 ADR-0068(Retail-Platform)은 "각 레포는 자기 테스트 + 가짜 서버로 계약을 검사"하고, 네 시스템을 함께 띄우는 e2e는 Retail-Platform `e2e/`에서 하루 1회 돌린다고 정했다. 가짜 서버를 무엇으로, 무엇을 기준으로 만들지는 정해지지 않았다. Payment → ERP는 모두 Payment가 거는 HTTP 호출이다(가져오기 GET 4종, 전송 POST). 지금 테스트 도구는 JUnit 5 + Testcontainers(PostgreSQL)뿐이다.
 
 추천: Payment 테스트에 WireMock(JVM 안에서 실행)을 넣어 ERP를 흉내 낸다. 응답 고정 데이터와 요청 본문 검사는 Retail-Platform `contracts/Payment-가져오기.md` · `Payment-전송.md`의 JSON 예시를 그대로 옮겨 쓴다(계약이 바뀌면 고정 데이터도 같이 바꾼다). 오류(401 · 403 · 5xx · 타임아웃)는 WireMock 응답으로 주입한다. 7단계의 완료 기준은 "가짜 ERP 테스트 통과"로 두고, 진짜 ERP와의 확인은 ERP 이미지가 나온 뒤 e2e에 맡긴다.
+답: 예 (2026-12-19). WireMock(JVM 안)으로 가짜 ERP를 띄우고, 고정 데이터와 요청 검사는 계약 문서의 JSON 예시를 그대로 쓴다. 오류는 WireMock으로 주입한다. 7단계 완료 기준은 가짜 ERP 테스트 통과, 진짜 ERP 확인은 e2e. 이유: ADR-0068이 "각 레포는 가짜 서버로 계약 검사"로 정했고, Payment → ERP는 모두 Payment가 거는 호출이라 가짜 서버 하나로 충분하다.
 
-답:
+## 결정 요약 (반영할 곳)
+
+구현 순서 (README)
+- 5단계 맨 앞에 VAN 전문 v2(`merchantId` · `terminalId` · `reversalSeq` 필드만)를 독립 작업으로 둔다. (Q1)
+- 04 4장 유니크 변경을 08 바로 앞으로 옮긴다. (Q1)
+- 12는 06 · 04 이전에는 불일치를 보고만 하고, 가맹점 비교 · 운영 확정 해소는 06 · 04 뒤에 켠다. (Q1)
+- D20~D24(응답 봉투 · `resultCode`)는 2단계 posTrx와 함께, D25(API 키)는 7단계 맨 앞, D30(Dockerfile)은 7단계 전. (Q2)
+- DB는 단계마다 새로 만들고 기존 데이터를 보존하지 않는다. 마이그레이션 도구 없음. 06 6장 NULL 가맹점 분기 삭제. (Q3)
+- v1은 단일 인스턴스 전제. 매일 작업은 `RECON_DAY` · `ACQUISITION_DAY` 조건부 UPDATE로 선점. ShedLock 없음. (Q7)
+- 7단계 검증은 WireMock 가짜 ERP + 계약 JSON 예시. 진짜 ERP 확인은 e2e. (Q13)
+
+결제 상태 · 대사 · 매입
+- 12: Payment 쪽 D일은 시도 `CREATED_AT` 달력 날짜(Asia/Seoul), D · D+1 창. 영업일은 대사에 안 씀. (Q4)
+- 02 2장: `WAITING_RECON` 진입 · 해제는 컬럼만 갱신(버전 · 아웃박스 없음). 02 3.1 버전 증가는 메시지 필드가 바뀔 때만. (Q5)
+- 02 1.1 · 07 2장: 08 기준(남은 금액 > 0이면 빠짐 · 매입 대상)으로 표를 고친다. (Q9)
+- 07: 이월 건이 남으면 `ACQUISITION_DAY = PARTIAL`, 다음 날 다시 묻는다. `judgedAt`이 그대로면 계속 보류, 3일 연속이면 알림. Payment가 판정을 건너뛰지 않는다. (Q8, Q10)
+
+조회 · Recovery · 암호화
+- 14 3.1: `PROCESSING` 기준을 `connect + read + 2초`(지금 10초)로 설정에서 계산. (Q6)
+- 14 3.2 · 13: 충돌 때 Task가 없으면 INSERT, 있으면 `MANUAL_REVIEW`로 변경(`RESOLVED`도 다시 엶). `ON CONFLICT DO NOTHING` 제거. 13 상태도에 "충돌 → `MANUAL_REVIEW`" 추가. `PAYMENT_RECOVERY_HISTORY`에 `FROM_STATUS` · `TO_STATUS` · `REASON`을 더해 모든 전환을 INSERT로 남긴다. (Q12)
+- 09 2장: 키 → 복호화 → (기존 posTrx + 같은 fingerprint면 저장된 결과) → 처음 보는 posTrx만 만료 · 재전송 검사. (Q11)
+
+다른 레포 후속 과제 (이 레포에서는 고치지 않음)
+- Retail-Platform `contracts/Payment-가져오기.md` 4장: "점포 · 영업일마다 1회"를 "이월 건이 있으면 다음 날 다시 묻는다"로. (Q8)
 
 ## 확인하지 못한 것
 
