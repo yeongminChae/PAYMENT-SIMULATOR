@@ -3,7 +3,7 @@
 - 시작: 2026-12-14
 - 대상: `docs/phase2/` 00~15, backlog
 - 진행 방식: 라운드마다 지금 정할 수 있는 질문을 묻고, 답을 받은 뒤 다음 라운드로 넘어간다. 질문마다 추천안이 있다. "예"는 추천안을 받아들인다는 뜻이다.
-- 상태: **2라운드 Q10 · Q11 답함, Q12 답 대기**
+- 상태: **2라운드 끝 (Q10~Q12 답함). 3라운드 질문, 답 대기**
 
 빈 곳은 각 문서 안보다 **문서 사이**에 몰려 있다. 구현 순서와 의존 관계가 어긋나고, 상태 계기가 빠져 있고, 날짜 기준이 문서마다 다르다.
 
@@ -108,13 +108,22 @@ Q8로 이월 건은 다음 날 다시 묻는다. 그런데 ERP는 03:00에 "열�
 14 3.2는 충돌 때 "Recovery Task를 `MANUAL_REVIEW`로 만든다"고 한다. 그런데 Task는 대상마다 하나뿐이다(`UK_PAYMENT_RECOVERY_TASK_APPROVAL` · `_OPERATION`, 상태와 무관). 이미 Task가 있으면(진행 중이든 `RESOLVED`든) INSERT가 유니크 위반으로 실패한다. 13 상태도에는 `RESOLVED → MANUAL_REVIEW` 전환도 없다.
 
 추천: 없으면 `MANUAL_REVIEW`로 만들고, 있으면 그 Task를 `MANUAL_REVIEW`로 바꾼다(`RESOLVED`도 다시 연다). 이미 `MANUAL_REVIEW`면 알림만 보낸다. 실행 중(`RUNNING`)인 워커의 완료 처리는 `CLAIM_TOKEN` 조건으로 실패하게 한다. 13 상태도에 "충돌 → `MANUAL_REVIEW`(어느 상태에서든)"를 더한다.
+답: B안 (2026-12-19). 유니크(대상당 Task 1행)는 그대로 둔다. 충돌 때 Task가 없으면 `MANUAL_REVIEW`로 INSERT, 있으면 그 행을 `MANUAL_REVIEW`로 바꾼다(`RESOLVED`도 다시 연다, 이미 `MANUAL_REVIEW`면 알림만). 지금 `RecoveryTaskMapper.xml`의 `ON CONFLICT DO NOTHING`은 충돌을 조용히 버리므로 없앤다. 실행 중 워커의 완료는 `CLAIM_TOKEN` 조건으로 실패시킨다. 13 상태도에 "충돌 → `MANUAL_REVIEW`(어느 상태에서든)"를 더한다.
+
+이력: 사용자는 모든 이력을 남기길 원한다. Task 행은 현재 상태만 두고, 상태가 바뀔 때마다 `PAYMENT_RECOVERY_HISTORY`에 INSERT만 한다. 지금은 시도 결과(`TRY_NO` · `RESULT`)만 남기므로 `FROM_STATUS` · `TO_STATUS` · `REASON`을 더해 모든 전환을 남긴다.
+
+검토한 A안(유니크를 "열린 Task만 하나"로 바꾸고 새 행 INSERT)은 열린 Task가 있으면 결국 UPDATE가 필요하고, 대상의 현재 Task를 고르는 조회가 모두 바뀌어 수정이 더 많다. B안은 대상당 열린 Task가 하나라 같은 거래로 VAN에 동시에 묻는 것도 구조적으로 막는다.
+
+## 3라운드
+
+### Q13. ERP가 아직 없을 때 02 · 04 · 06 · 07 연동을 어떻게 검증할지
+
+ADR-0068(Retail-Platform)은 "각 레포는 자기 테스트 + 가짜 서버로 계약을 검사"하고, 네 시스템을 함께 띄우는 e2e는 Retail-Platform `e2e/`에서 하루 1회 돌린다고 정했다. 가짜 서버를 무엇으로, 무엇을 기준으로 만들지는 정해지지 않았다. Payment → ERP는 모두 Payment가 거는 HTTP 호출이다(가져오기 GET 4종, 전송 POST). 지금 테스트 도구는 JUnit 5 + Testcontainers(PostgreSQL)뿐이다.
+
+추천: Payment 테스트에 WireMock(JVM 안에서 실행)을 넣어 ERP를 흉내 낸다. 응답 고정 데이터와 요청 본문 검사는 Retail-Platform `contracts/Payment-가져오기.md` · `Payment-전송.md`의 JSON 예시를 그대로 옮겨 쓴다(계약이 바뀌면 고정 데이터도 같이 바꾼다). 오류(401 · 403 · 5xx · 타임아웃)는 WireMock 응답으로 주입한다. 7단계의 완료 기준은 "가짜 ERP 테스트 통과"로 두고, 진짜 ERP와의 확인은 ERP 이미지가 나온 뒤 e2e에 맡긴다.
 
 답:
 
-## 3라운드 후보
-
-- ERP가 아직 없는 단계에서 02 · 04 · 06 · 07을 어떻게 검증할지 (WireMock 스텁, 계약 테스트의 기준)
-
 ## 확인하지 못한 것
 
-- Retail-Platform ADR은 대조하지 않았다. `contracts/Payment-가져오기.md`와 Retail-ERP `docs/E02-일-대사.md`만 Q8 · Q10 때문에 확인했다.
+- Retail-Platform ADR은 대조하지 않았다. `contracts/Payment-가져오기.md`, ADR-0068, `e2e/README.md`와 Retail-ERP `docs/E02-일-대사.md`만 Q8 · Q10 · Q13 때문에 확인했다.
