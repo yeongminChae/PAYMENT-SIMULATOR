@@ -1,0 +1,94 @@
+# PA1 PostgreSQL 통일 · Recovery 기본 켜기 — 구현 명세
+
+- 단계: 구현 순서 1단계 (`docs/phase2/README.md`). 일정 W1 (2026-12-21 ~ 12-27, Retail-Platform `docs/phase3.md`)
+- 설계: `docs/phase2/05-Recovery-알림-추적.md` 1장, `00-플랫폼-차이.md` D11
+- 전제: 기존 데이터는 보존하지 않는다. 마이그레이션 도구 없음 (grilling Q3)
+- 브랜치: `develop`에서 `feature/pa1-postgres` → `develop` PR
+
+## 1. 목표
+
+끝나면 이렇게 된다.
+
+- Payment Server · VAN Simulator 모두 **PostgreSQL 하나로만** 뜬다. SQLite 설정 · 스키마 · 의존성 · 프로파일 분기가 없다.
+- Recovery 스케줄러 · 배치 · 관리 API가 기본으로 켜진다 (테스트에서만 끈다).
+- 모든 통합 테스트가 Testcontainers PostgreSQL에서 돈다.
+- 동작(API 응답 · 원장 상태)은 바뀌지 않는다. **기능 변경 없음.** 응답 형식 변경은 PA2다.
+
+## 2. 작업
+
+### 2.1 Payment Server 설정
+
+| # | 파일 | 변경 |
+|---|---|---|
+| 1 | `application.yml` | 데이터소스를 PostgreSQL로: `url: ${PAYMENT_DB_URL:jdbc:postgresql://localhost:5432/payment_sim}`, `username: ${PAYMENT_DB_USERNAME:postgres}`, `password: ${PAYMENT_DB_PASSWORD:postgres}` (VAN과 같은 방식). `spring.sql.init`은 `schema-postgres.sql` · `data-postgres.sql`, `continue-on-error: false`. `spring.batch.jdbc.initialize-schema: always` |
+| 2 | `application.yml` | `payment.recovery.schedule.enabled` 기본 `${PAYMENT_RECOVERY_SCHEDULE_ENABLED:true}` (ADR-0021). 주기 1분 그대로 (ADR-0042) |
+| 3 | `application-postgres.yml` | 내용을 기본으로 합쳤으므로 **삭제** |
+| 4 | `db/schema.sql` · `db/data.sql` | **삭제** (SQLite 전용) |
+| 5 | `build.gradle` | `org.xerial:sqlite-jdbc` 제거, `org.postgresql:postgresql`은 `runtimeOnly` 유지 |
+
+### 2.2 Payment Server 코드
+
+| # | 위치 | 변경 |
+|---|---|---|
+| 1 | `RecoveryAdminController` · `RecoverySchedulingConfig` · `RecoveryJobScheduler` · `RecoveryBatchConfig` | `@Profile("postgres")` 제거. `RecoveryJobScheduler`의 `@ConditionalOnProperty`는 유지 |
+| 2 | SQLite를 전제로 한 우회 · 주석 | 동작은 그대로 두고 주석만 PostgreSQL 기준으로 고친다. 대상: `CancelReservationHandler` 152행 · `ReversalPrepareTxService` 237행(유니크 충돌 처리), `PaymentAttemptMapper` 42행 · XML 219행, `PaymentEventLogRecorder` · `PaymentEventLogRollbackListener`(REQUIRES_NEW 이유). **트랜잭션 구조 변경은 PA3(11)에서 한다** — 여기서 고치지 않는다 |
+| 3 | 유니크 충돌 처리 | 두 곳 모두 `insert…` 가 `Optional.empty`(충돌 시 행 없음)와 `DataIntegrityViolationException` 두 경로로 충돌을 받는다. 뒤의 catch는 "SQLite/MyBatis 조합" 때문에 둔 것이다. PostgreSQL에서 어느 경로로 오는지 기존 동시성 테스트로 확인하고, **catch는 지우지 말고 남긴다**(같은 재조회로 가므로 해가 없음). 주석만 "DB · 드라이버에 따라 예외로 올 수 있어 둘 다 받는다"로 고친다 |
+
+### 2.3 VAN Simulator
+
+| # | 위치 | 변경 |
+|---|---|---|
+| 1 | `application.yml` | `profiles.default: standalone` 제거. `application-postgres.yml` 내용을 기본으로 합치고 파일 삭제 |
+| 2 | `application-standalone.yml` | **삭제.** standalone에서는 TCP 핸들러 · 서비스가 모두 `@Profile("postgres")`라 VAN이 아무 요청도 처리하지 못한다 |
+| 3 | 핸들러 · 서비스 · `VanTcpServerConfig` · `VanTcpMessageDispatcher` | `@Profile("postgres")` 제거 |
+
+### 2.4 테스트
+
+| # | 대상 | 변경 |
+|---|---|---|
+| 1 | 공용 컨테이너 | `test/.../support/PostgresTestContainer` (싱글턴, `postgres:17`, `@ServiceConnection` 또는 `@DynamicPropertySource`). 테스트 클래스마다 컨테이너를 새로 띄우지 않는다 |
+| 2 | SQLite로 돌던 테스트 5개 | `PaymentFlowIntegrationTest` · `Mvp2PaymentFlowIntegrationTest` · `PaymentApprovalConnectionRefusedIntegrationTest` · `PaymentSimApplicationTests` · `BinCatalogSqlInitializationTest` → 공용 컨테이너로. 테스트 전용 SQLite 파일 경로 · 정리 코드 삭제. 주석의 "SQLite"를 고친다 |
+| 3 | 기존 `integration/postgres/` 3개 | 공용 컨테이너로 바꾸고 패키지를 `integration/`으로 올린다 (구분할 이유가 없어짐) |
+| 4 | 스케줄러 | `src/test/resources/application.properties`(또는 `application-test.yml`)에서 `payment.recovery.schedule.enabled=false`. Recovery를 직접 부르는 테스트만 켠다 |
+| 5 | 테스트 격리 | 테스트마다 고유 posTrx를 쓰는 지금 방식 유지. 컨텍스트를 공유하므로 테이블 전체 삭제는 하지 않는다 |
+| 6 | VAN Simulator | 이미 `support/PostgresTestcontainersConfig`가 있다. `VanSimulatorApplicationTest`(standalone 컨텍스트)를 이 설정으로 옮기고 `VanSimulatorPostgresContextTest`와 합친다. Payment 공용 컨테이너도 같은 모양으로 만든다 |
+
+### 2.5 문서 · 실행
+
+| # | 파일 | 변경 |
+|---|---|---|
+| 1 | `README.md` | 로컬 실행: `docker compose up -d` → `./gradlew :payment-server:bootRun` · `:van-simulator:bootRun`. 프로파일 지정 없음. "단계마다 DB를 새로 만든다 (`docker compose down -v`)" 한 줄. v1 단일 인스턴스 전제 (grilling Q7) |
+| 2 | `docs/phase2/00-플랫폼-차이.md` D11 | "해결 (PA1)" 표시 |
+| 3 | `docs/eval/PA1-PostgreSQL-통일.md` | 단계 끝에 eval 보고서 (3장 지표) |
+
+## 3. 완료 기준
+
+- [ ] `./gradlew build` 통과 (Docker 필요). 테스트 수는 시작 전과 같거나 많다 — 시작 전 수를 eval에 적는다
+- [ ] `grep -ri sqlite` 결과가 문서의 이력 서술 외에 없다 (코드 · 설정 · 빌드 · 테스트)
+- [ ] `grep -r '@Profile("postgres")'` 결과 0
+- [ ] 로컬: compose PostgreSQL 위에서 Payment · VAN을 프로파일 없이 띄우고 승인 1건 성공, 1분 뒤 Recovery 스케줄러 로그 1줄
+- [ ] `docker compose down -v` 후 다시 띄워도 스키마 초기화 오류 없음
+
+## 4. 공개 테스트 (먼저 넣음)
+
+| 테스트 | 확인 |
+|---|---|
+| `DataSourceIsPostgresTest` | 기본 설정으로 뜬 컨텍스트의 `DataSource` 연결 제품명이 `PostgreSQL` |
+| `RecoveryBeansPresentTest` | 프로파일 없이 `RecoveryAdminController` · `RecoveryBatchConfig` 빈이 있다 |
+| `RecoveryScheduleDefaultTest` | 테스트 설정을 뺀 기본값에서 `payment.recovery.schedule.enabled = true` (`Environment` 또는 `@ConfigurationProperties` 바인딩) |
+| `VanHandlersPresentTest` | VAN Simulator가 프로파일 없이 승인 · 취소 · 망취소 · 조회 핸들러 빈 4개를 가진다 |
+
+숨김 테스트(코딩 뒤 넣음): 기존 SQLite 통합 시나리오 전부가 PostgreSQL에서 같은 결과, 유니크 충돌 경합 테스트 2개(취소 예약 · 망취소 준비)가 `DuplicateKeyException` 경로로 기존 응답과 같음.
+
+## 5. 맡는 사람
+
+| 직접 (사용자) | AI (Codex) |
+|---|---|
+| 2.2 #3 유니크 충돌 처리 확인 — 동시성 테스트가 PostgreSQL에서 같은 응답을 주는지 | 설정 · 의존성 · 프로파일 제거, 파일 삭제 |
+| | 테스트 컨테이너 공용화 · SQLite 테스트 이전, README |
+
+## 6. 범위 밖 (다음 단계)
+
+- 응답 봉투 · `resultCode` · posTrx 형식 → PA2
+- 이벤트 기록 트랜잭션 이동 · REQUIRES_NEW 정리 → PA3 (11)
+- Dockerfile → PA9 (D30). 지금은 compose에 DB만

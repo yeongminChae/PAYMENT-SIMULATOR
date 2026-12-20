@@ -48,6 +48,8 @@ Retail-Platform 1단계 플랫폼 설계(`docs/summary.md`, ADR)를 기준으로
 
 각 단계 뒤 EV-01과 같은 조건의 회귀 검증을 권장한다 (특히 3단계 뒤 E-03 · E-04 재측정).
 
+단계별 구현 명세: `docs/impl/` (단계 시작 직전에 쓴다). [PA1 PostgreSQL 통일](../impl/PA1-PostgreSQL-통일.md)
+
 ### 구현 전제 (2026-12 그릴링, `grilling.md`)
 
 - **스키마 · 데이터:** 기존 데이터는 보존하지 않는다. 단계마다 DB를 새로 만든다 (`schema-postgres.sql`을 그 단계 기준으로 고침). 마이그레이션 도구(Flyway 등)는 넣지 않는다. 시뮬레이터라 운영 데이터가 없고, 호환 분기는 복잡도만 늘린다.
