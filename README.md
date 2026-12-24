@@ -387,7 +387,7 @@ R6
 | Payment Persistence | MyBatis, Spring JDBC |
 | VAN Persistence | Spring Data JPA |
 | Main Database | PostgreSQL 17 |
-| Compatibility | SQLite — 초기 구현 및 일부 regression compatibility |
+| DB 변경 이력 | PA1에서 SQLite 제거 |
 | Recovery Orchestration | Spring Batch |
 | Test | JUnit 5, Mockito, Spring Boot Test, MyBatis Test, Testcontainers |
 | Local Environment | Docker Compose |
@@ -413,26 +413,41 @@ Recovery 운영 기능으로는 `MANUAL_REVIEW` Task 조회, 실행 History 조�
 
 ## How to Run
 
+v1은 Payment Server와 VAN Simulator를 각각 단일 인스턴스로 실행합니다.
+단계마다 `docker compose down -v`로 기존 DB 볼륨과 데이터를 삭제한 뒤 DB를 새로 만듭니다.
+
 ### PostgreSQL
 
 ```bash
 docker compose up -d
 ```
 
+DB가 준비되면 아래 두 서버를 각각 별도 터미널에서 실행합니다.
+
 ### VAN Simulator
 
+```bash
+./gradlew :van-simulator:bootRun
+```
+
 ```powershell
-.\gradlew.bat :van-simulator:bootRun --args="--spring.profiles.active=postgres"
+.\gradlew.bat :van-simulator:bootRun
 ```
 
 ### Payment Server
 
+`PAYMENT_DB_URL`의 기본값은 `jdbc:postgresql://localhost:5432/payment_sim`이며 `PAYMENT_DB_USERNAME`과 `PAYMENT_DB_PASSWORD`는 모두 `postgres`가 기본값입니다.
+
+```bash
+export CARD_SECRET_KEY="local-dev-card-fingerprint-secret-key-32bytes"
+export PAYMENT_VAN_MODE=tcp
+./gradlew :payment-server:bootRun
+```
+
 ```powershell
 $env:CARD_SECRET_KEY = "local-dev-card-fingerprint-secret-key-32bytes"
-$env:POSTGRES_PASSWORD = "postgres"
 $env:PAYMENT_VAN_MODE = "tcp"
-
-.\gradlew.bat :payment-server:bootRun --args="--spring.profiles.active=postgres"
+.\gradlew.bat :payment-server:bootRun
 ```
 
 | 대상 | 기본 주소 |
@@ -443,7 +458,7 @@ $env:PAYMENT_VAN_MODE = "tcp"
 | VAN TCP Transaction Plane | `localhost:9090` |
 | VAN DB | `localhost:5433/van_sim` |
 
-Recovery Scheduler는 테스트와 로컬 실행 중 의도하지 않은 background recovery를 막기 위해 기본 비활성화되어 있습니다.
+Recovery Scheduler는 기본으로 활성화됩니다. 끄려면 Payment Server 실행 전에 `PAYMENT_RECOVERY_SCHEDULE_ENABLED=false`를 설정합니다.
 
 ---
 
