@@ -12,7 +12,6 @@ import com.chaeyeongmin.van_sim.transaction.application.approval.service.Approva
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -23,7 +22,6 @@ import java.io.IOException;
  * 수신한 JSON 바이트를 승인 요청 전문으로 역직렬화하고, 서비스 처리 결과를 다시 승인 응답 전문 바이트로 직렬화한다.
  */
 @Component
-@Profile("postgres")
 @RequiredArgsConstructor
 @Slf4j
 public class ApprovalTcpHandler {

@@ -13,7 +13,6 @@ import com.chaeyeongmin.van_sim.transaction.application.inquiry.result.CancelInq
 import com.chaeyeongmin.van_sim.transaction.application.inquiry.result.ApprovalInquiryResult;
 import com.chaeyeongmin.van_sim.transaction.application.inquiry.result.ReversalInquiryResult;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +28,6 @@ import java.util.Optional;
  * 각 조회를 readOnly transaction으로 실행해 조회 과정에서 원장 상태가 바뀌지 않게 한다.
  */
 @Service
-@Profile("postgres")
 @RequiredArgsConstructor
 public class InquiryServiceImpl implements InquiryService {
 

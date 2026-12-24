@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -25,7 +24,6 @@ import java.io.IOException;
  * 승인/조회/취소/망취소 전문 전체 validation은 각 업무 핸들러가 수행한다.
  */
 @Component
-@Profile("postgres")
 @RequiredArgsConstructor
 @Slf4j
 public class VanTcpMessageDispatcher {

@@ -16,7 +16,6 @@ import com.chaeyeongmin.van_sim.transaction.application.reversal.command.Reversa
 import com.chaeyeongmin.van_sim.transaction.application.reversal.exception.ReversalRequestConflictException;
 import com.chaeyeongmin.van_sim.transaction.application.reversal.result.ReversalResult;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +40,6 @@ import java.util.Optional;
  * 신규 reversal을 REVERSAL_DECLINED/ALREADY_CANCELLED로 저장한다.
  */
 @Service
-@Profile("postgres")
 @RequiredArgsConstructor
 public class ReversalServiceImpl implements ReversalService {
 
