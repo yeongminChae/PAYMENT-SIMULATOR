@@ -100,15 +100,16 @@
 | ID | 작업 | 종류 | 대상 | 담당 | 선행 | 상태 | 커밋 · 비고 |
 |---|---|---|---|---|---|---|---|
 | PA1-01 | 공개 테스트 4개 · 공용 PostgreSQL 컨테이너 | 테스트 | `payment-server/src/test/…` | Claude | — | 완료 | `5028698` (`feature/pa1-postgres`) |
-| PA1-02 | 기본 데이터소스를 PostgreSQL로, `application-postgres.yml` 합치고 삭제, Recovery 스케줄 기본 `true` | 설정 | `application.yml` · `application-postgres.yml` | Codex | 01 | 대기 | 2.1 #1 ~ #3 |
-| PA1-03 | SQLite 스키마 · 데이터 · 의존성 제거 | 설정 | `db/schema.sql` · `db/data.sql` · `build.gradle` | Codex | 02 | 대기 | 2.1 #4 · #5 |
-| PA1-04 | Recovery 4곳 `@Profile("postgres")` 제거 | 코드 | `RecoveryAdminController` 등 | Codex | 02 | 대기 | 2.2 #1 |
-| PA1-05 | SQLite 전제 주석 정리 (5곳) | 주석 | 2.2 #2 목록 | Codex | 03 | 대기 | 동작 변경 없음 |
-| PA1-06 | SQLite 통합 테스트 5개 → 공용 컨테이너, `postgres/` 패키지 올리기, 테스트에서 스케줄러 끄기 | 테스트 | 2.4 #2 ~ #5 | Codex | 01, 03 | 대기 | |
-| PA1-07 | 유니크 충돌 처리 확인 (취소 예약 · 망취소 준비) | 검증 | `CancelReservationHandler` · `ReversalPrepareTxService` | **사용자** | 06 | 대기 | 2.2 #3. 어느 경로로 오는지 보고 주석 확정 |
-| PA1-08 | VAN 프로파일 정리 (standalone 삭제, postgres 기본, `@Profile` 제거) | 설정 · 코드 | `van-simulator` 2.3 | Codex | — | 대기 | |
-| PA1-09 | VAN 테스트 정리 (`VanSimulatorApplicationTest` 이전 · 합치기) | 테스트 | `van-simulator/src/test/…` | Codex | 08 | 대기 | 2.4 #6 |
-| PA1-10 | README 실행 방법, 00 D11 "해결 (PA1)" 표시 | 문서 | `README.md` · `docs/phase2/00-플랫폼-차이.md` | Codex | 02 ~ 09 | 대기 | 2.5 #1 · #2 |
-| PA1-11 | 검증: `./gradlew build`, `grep sqlite` · `@Profile("postgres")` 0, 로컬 기동 · Recovery 로그 | 검증 | 3장 완료 기준 | Claude | 02 ~ 10 | 대기 | 결과를 사용자에게 보고 |
-| PA1-12 | eval 보고서 | 문서 | `docs/eval/PA1-PostgreSQL-통일.md` | Claude | 11 | 대기 | S0-07 템플릿 |
+| PA1-02 | 기본 데이터소스를 PostgreSQL로, `application-postgres.yml` 합치고 삭제, Recovery 스케줄 기본 `true` | 설정 | `application.yml` · `application-postgres.yml` | Codex | 01 | 완료 | `4bb0b58` |
+| PA1-03 | SQLite 스키마 · 데이터 · 의존성 제거 | 설정 | `db/schema.sql` · `db/data.sql` · `build.gradle` | Codex | 02 | 완료 | `4bb0b58` |
+| PA1-04 | Recovery 4곳 `@Profile("postgres")` 제거 | 코드 | `RecoveryAdminController` 등 | Codex | 02 | 완료 | `8909bea` |
+| PA1-05 | SQLite 전제 주석 정리 (5곳) | 주석 | 2.2 #2 목록 | Codex | 03 | 완료 | `b79e6f5` |
+| PA1-06 | SQLite 통합 테스트 5개 → 공용 컨테이너, `postgres/` 패키지 올리기, 테스트에서 스케줄러 끄기 | 테스트 | 2.4 #2 ~ #5 | Codex | 01, 03 | 완료 | `7bc3696`. 명세 밖 프로파일 검증 테스트 3개도 등록 검증으로 바꿈 (Codex 재호출 1회) |
+| PA1-07 | 유니크 충돌 처리 확인 (취소 예약 · 망취소 준비) | 검증 | `CancelReservationHandler` · `ReversalPrepareTxService` | **사용자** | 06 | 완료 | 2026-12-24 Claude 확인 (사용자 결정). ON CONFLICT가 없어 충돌은 항상 `DuplicateKeyException`, 이어서 같은 트랜잭션 재조회가 `25P02`로 실패해 **500**. 취소 · 망취소 모두 재현 → PA1-07b |
+| PA1-08 | VAN 프로파일 정리 (standalone 삭제, postgres 기본, `@Profile` 제거) | 설정 · 코드 | `van-simulator` 2.3 | Codex | — | 완료 | `9c5d4c4` |
+| PA1-09 | VAN 테스트 정리 (`VanSimulatorApplicationTest` 이전 · 합치기) | 테스트 | `van-simulator/src/test/…` | Codex | 08 | 완료 | `245c3ba`. 기동 테스트 2개 합침 |
+| PA1-10 | README 실행 방법, 00 D11 "해결 (PA1)" 표시 | 문서 | `README.md` · `docs/phase2/00-플랫폼-차이.md` | Codex | 02 ~ 09 | 완료 | `ae1ad33` |
+| PA1-11 | 검증: `./gradlew build`, `grep sqlite` · `@Profile("postgres")` 0, 로컬 기동 · Recovery 로그 | 검증 | 3장 완료 기준 | Claude | 02 ~ 10 | 완료 | 2026-12-24: build 통과(Payment 510 · VAN 161), grep 0, 로컬 기동 · 승인 · Recovery 1분 주기 · `down -v` 재기동 확인 |
+| PA1-07b | 유니크 충돌 시 500 수정 + 회귀 테스트 `PendingInsertConflictIntegrationTest` | 버그 | `PaymentCancelMapper.xml` · `PaymentReversalMapper.xml` 등 | **사용자** (직접 코딩) | 07 | 대기 | 사용자 결정 2026-12-24. 수정 방향은 사용자가 고름 |
+| PA1-12 | eval 보고서 | 문서 | `docs/eval/PA1-PostgreSQL-통일.md` | Claude | 11, 07b | 대기 | S0-07 템플릿 |
 | PA1-13 | PR (`[PA1] PostgreSQL 통일 · Recovery 기본 켜기`) | 운영 | `feature/pa1-postgres` → `develop` | 사용자 | 12 | 대기 | 다음 단계 PA2 프로그램 목록을 이때 만든다 |
