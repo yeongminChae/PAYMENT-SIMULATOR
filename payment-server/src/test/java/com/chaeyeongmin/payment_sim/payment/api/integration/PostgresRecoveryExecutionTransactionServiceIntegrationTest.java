@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.recovery.application.transaction.ClaimedRecoveryExecution;
 import com.chaeyeongmin.payment_sim.recovery.application.transaction.RecoveryExecutionTransactionService;
 import com.chaeyeongmin.payment_sim.recovery.application.worker.RecoveryWorkerResultType;
@@ -10,12 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -25,14 +23,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-recovery-execution-transaction-service-it.log"
 })
@@ -41,14 +34,6 @@ class PostgresRecoveryExecutionTransactionServiceIntegrationTest {
     private static final String TEST_PREFIX = "R6P9-5-EXECUTION-";
     private static final LocalDateTime FIRST_STARTED_AT = LocalDateTime.of(2026, 9, 16, 12, 0);
     private static final LocalDateTime FIRST_LEASE_EXPIRES_AT = FIRST_STARTED_AT.plusMinutes(5);
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_recovery_execution_transaction_it")
-                    .withUsername("payment_sim_recovery_execution_transaction_it")
-                    .withPassword("payment_sim_recovery_execution_transaction_it");
 
     @Autowired
     private RecoveryExecutionTransactionService service;

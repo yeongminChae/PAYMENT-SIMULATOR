@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.pos.api;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.pos.api.dto.PosTrxIssueRequest;
 import com.chaeyeongmin.payment_sim.pos.api.dto.PosTrxIssueResponse;
 import com.chaeyeongmin.payment_sim.pos.application.service.PosTrxService;
@@ -9,12 +10,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,14 +39,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * MockMvc를 여러 스레드에서 동시에 호출하는 것보다 테스트 변수가 적고, 검증하려는 대상인
  * {@code POS_TRX_SEQUENCE} UPSERT 원자성을 더 직접적으로 확인할 수 있다.
  */
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-pos-trx-concurrency-it.log"
 })
@@ -58,14 +51,6 @@ class PostgresPosTrxConcurrencyIntegrationTest {
     private static final String STORE_CD = "2376";
     private static final String BIZ_DATE = "20260806";
     private static final String POS_NO = "7721";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_concurrency_it")
-                    .withUsername("payment_sim_concurrency_it")
-                    .withPassword("payment_sim_concurrency_it");
 
     @Autowired
     private PosTrxService posTrxService;

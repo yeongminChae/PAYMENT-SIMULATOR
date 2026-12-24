@@ -1,28 +1,20 @@
 package com.chaeyeongmin.payment_sim.recovery.application.batch;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import org.springframework.batch.core.*;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "spring.batch.jdbc.initialize-schema=always",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "spring.datasource.hikari.maximum-pool-size=1",
@@ -30,16 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.batch.job.enabled=false",
         "payment.recovery.schedule.enabled=false"
 })
-@ActiveProfiles("postgres")
 class RecoveryPoolOneIntegrationTest {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_batch_it")
-                    .withUsername("payment_sim_batch_it")
-                    .withPassword("payment_sim_batch_it");
 
     @Autowired
     private JobLauncher jobLauncher;

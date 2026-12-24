@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.application.reversal.service.impl;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalResultStatus;
 import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalRequest;
 import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalResponse;
@@ -29,15 +30,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -57,15 +54,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.fail;
 
-@Testcontainers
 @SpringBootTest
-@Import(PaymentReversalServiceImplTest.VanGatewayTestConfiguration.class)
+@Import({PostgresTestContainer.class, PaymentReversalServiceImplTest.VanGatewayTestConfiguration.class})
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/payment-reversal-service-test.log"
 })
@@ -78,14 +69,6 @@ class PaymentReversalServiceImplTest {
     private static final int AMOUNT = 10_000;
     private static final String REVERSAL_APPROVAL_NO = "R888000001";
     private static final String VAN_REVERSAL_TRX_ID = "VAN-REVERSAL-TEST-001";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_reversal_test")
-                    .withUsername("payment_sim_reversal_test")
-                    .withPassword("payment_sim_reversal_test");
 
     @Autowired
     private PaymentReversalService reversalService;

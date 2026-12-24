@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.van.gateway.impl.TestVanGateway;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,15 +11,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.Objects;
 
@@ -30,30 +27,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * PostgreSQL 전용 핵심 흐름 통합 테스트.
  *
- * <p>이 테스트의 목적은 SQLite 기반 통합 테스트로는 잡기 어려운 PostgreSQL SQL 문법과
+ * <p>이 테스트의 목적은 PostgreSQL SQL 문법과
  * 실제 스키마 타입 차이를 자동으로 검증하는 것이다. 예를 들어 PostgreSQL의
  * {@code ON CONFLICT ... DO UPDATE} 컬럼 참조 모호성, {@code RETURNING} 처리,
  * {@code TIMESTAMP} 컬럼 갱신 같은 동작은 실제 PostgreSQL에서 실행해 보아야 회귀를 확실히 잡을 수 있다.
  *
- * <p>테스트는 로컬에 설치된 PostgreSQL이나 개발자 PC의 {@code POSTGRES_PASSWORD}에 의존하지 않는다.
+ * <p>테스트는 로컬에 설치된 PostgreSQL이나 개발자 PC의 {@code PAYMENT_DB_PASSWORD}에 의존하지 않는다.
  * Testcontainers가 테스트 실행 중 임시 PostgreSQL 컨테이너를 만들고, Spring Boot가 그 컨테이너의
  * JDBC 접속 정보를 테스트 ApplicationContext에 주입한다.
  */
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
 // @Import(TestVanGateway.class) -> deterministic fake VAN을 테스트에서만 Bean 등록
-@Import(TestVanGateway.class)
+@Import({PostgresTestContainer.class, TestVanGateway.class})
 @TestPropertySource(properties = {
-        // 운영 application-postgres.yml을 활성화하지 않고, 테스트에서 필요한 datasource/초기화만 명시한다.
-        // 이렇게 해야 localhost:5432의 로컬 DB나 POSTGRES_PASSWORD 환경변수가 테스트에 개입하지 않는다.
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        // PostgreSQL 컨테이너에는 운영 PostgreSQL 검증에 사용한 schema/data SQL을 그대로 적용한다.
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        // continue-on-error=false로 두어 SQL 초기화 실패를 숨기지 않는다.
-        "spring.sql.init.continue-on-error=false",
         // 카드 fingerprint는 HMAC 기반이라 테스트에서도 고정 secret이 필요하다.
         // Testcontainers 내부 DB와 함께 쓰는 테스트 전용 값이며 운영 비밀값이 아니다.
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
@@ -63,26 +50,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "logging.file.name=./build/logs/postgres-core-flow-it.log"
 })
 class PostgresCoreFlowIntegrationTest {
-
-    /*
-     * @Container
-     * - JUnit/Testcontainers가 이 필드를 테스트 컨테이너로 인식하게 한다.
-     * - static 필드이므로 이 테스트 클래스 전체에서 PostgreSQL 컨테이너 1개를 공유한다.
-     *
-     * @ServiceConnection
-     * - Spring Boot가 컨테이너의 JDBC URL, username, password를 자동으로 datasource에 연결한다.
-     * - 컨테이너는 임의의 호스트 포트를 사용하므로 포트 번호를 코드에 고정하지 않는다.
-     *
-     * postgres:17
-     * - 수동 검증 대상과 같은 PostgreSQL 17 계열로 고정해 버전 차이로 인한 SQL 동작 차이를 줄인다.
-     */
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_it")
-                    .withUsername("payment_sim_it")
-                    .withPassword("payment_sim_it");
 
     private static final String POS_TRX_STORE_CD = "2376";
     private static final String POS_TRX_BIZ_DATE = "20260804";
@@ -129,7 +96,7 @@ class PostgresCoreFlowIntegrationTest {
      * <p>
      * [검증 의도]
      * - PostgreSQL의 INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING 흐름이 실제 DB에서 동작하는지 확인한다.
-     * - SQLite에서는 통과할 수 있는 UPSERT SQL이 PostgreSQL에서 컬럼 참조 모호성으로 깨지는 회귀를 잡는다.
+     * - UPSERT SQL이 PostgreSQL에서 컬럼 참조 모호성으로 깨지는 회귀를 잡는다.
      */
     @Test
     @DisplayName("PostgreSQL POS 거래번호 발급은 복합키별로 순번을 증가시킨다")
@@ -478,7 +445,7 @@ class PostgresCoreFlowIntegrationTest {
     /*
      * 테스트 데이터 정리.
      *
-     * 컨테이너 DB는 이 클래스 동안 공유되므로 테스트 간 데이터가 섞이지 않도록 대상 키만 삭제한다.
+     * 여러 클래스가 DB를 공유하므로 테스트 간 데이터가 섞이지 않도록 대상 키만 삭제한다.
      * 삭제 순서는 FK 제약을 고려해 이벤트/취소/부가정보/승인/시퀀스 순서로 둔다.
      * seed 데이터인 BIN_CATALOG는 schema/data 초기화 검증 대상이므로 삭제하지 않는다.
      */

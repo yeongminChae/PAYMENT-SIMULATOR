@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveRequest;
 import com.chaeyeongmin.payment_sim.payment.api.inquiry.InquiryRequest;
@@ -28,15 +29,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -57,15 +54,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * VAN inquiry를 호출하고, VAN이 APPROVED/DECLINED를 반환하면 PostgreSQL의 조건부 update로
  * 저장 상태를 확정한다. 이미 확정된 row는 DB 결과를 재사용해야 하므로 VAN inquiry가 반복되면 안 된다.
  */
-@Testcontainers
 @SpringBootTest
-@Import(PostgresUnknownTimeoutIntegrationTest.VanGatewayTestConfiguration.class)
+@Import({PostgresTestContainer.class, PostgresUnknownTimeoutIntegrationTest.VanGatewayTestConfiguration.class})
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-unknown-timeout-it.log"
 })
@@ -77,14 +68,6 @@ class PostgresUnknownTimeoutIntegrationTest {
     private static final String EXPIRY_YY_MM = "2812";
     private static final String APPROVAL_NO = "A777000002";
     private static final String VAN_TRX_ID = "VAN-TRX-UNKNOWN-TIMEOUT";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_unknown_timeout_it")
-                    .withUsername("payment_sim_unknown_timeout_it")
-                    .withPassword("payment_sim_unknown_timeout_it");
 
     @Autowired
     private PaymentApprovalService approvalService;

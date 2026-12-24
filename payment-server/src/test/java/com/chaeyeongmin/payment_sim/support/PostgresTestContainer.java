@@ -5,6 +5,10 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
 /**
  * 통합 테스트 공용 PostgreSQL 컨테이너.
  *
@@ -25,6 +29,12 @@ public class PostgresTestContainer {
 
     static {
         CONTAINER.start();
+    }
+
+    // 테이블이 없는 DB가 필요한 JDBC 검증은 같은 컨테이너의 기본 postgres DB를 사용한다.
+    public static Connection openEmptyDatabaseConnection() throws SQLException {
+        String url = "jdbc:postgresql://" + CONTAINER.getHost() + ":" + CONTAINER.getMappedPort(5432) + "/postgres";
+        return DriverManager.getConnection(url, CONTAINER.getUsername(), CONTAINER.getPassword());
     }
 
     @Bean(destroyMethod = "")

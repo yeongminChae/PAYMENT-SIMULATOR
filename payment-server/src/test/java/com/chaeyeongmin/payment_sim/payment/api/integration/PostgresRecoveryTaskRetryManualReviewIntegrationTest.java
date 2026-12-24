@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryTask;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryStatus;
 import com.chaeyeongmin.payment_sim.infra.repository.RecoveryTaskRepository;
@@ -9,12 +10,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -22,14 +20,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-recovery-task-retry-manual-review-it.log"
 })
@@ -40,14 +33,6 @@ class PostgresRecoveryTaskRetryManualReviewIntegrationTest {
     private static final LocalDateTime ACTIVE_LEASE = NOW.plusMinutes(5);
     private static final LocalDateTime EXPIRED_LEASE = NOW.minusMinutes(1);
     private static final LocalDateTime NEXT_RETRY_AT = NOW.plusMinutes(10);
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_recovery_task_retry_manual_it")
-                    .withUsername("payment_sim_recovery_task_retry_manual_it")
-                    .withPassword("payment_sim_recovery_task_retry_manual_it");
 
     @Autowired
     private RecoveryTaskRepository repository;

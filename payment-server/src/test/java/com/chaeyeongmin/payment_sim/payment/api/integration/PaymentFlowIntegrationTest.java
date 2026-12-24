@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.domain.cancel.PaymentCancel;
 import com.chaeyeongmin.payment_sim.payment.domain.cancel.CancelStatus;
 import com.chaeyeongmin.payment_sim.infra.repository.PaymentCancelRepository;
@@ -29,16 +30,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * 이 클래스는 개별 메서드만 격리해서 확인하는 단위 테스트가 아니라 통합 테스트다.
- * 실제 Controller -> Service -> Repository -> MyBatis -> SQLite 흐름을 타게 해서
+ * 실제 Controller -> Service -> Repository -> MyBatis -> PostgreSQL 흐름을 타게 해서
  * 계층 간 연결과 SQL 실행 결과까지 함께 검증한다.
- * 테스트 전용 SQLite 파일을 사용하고, 각 테스트가 사용하는 고유 거래번호를
+ * 공용 PostgreSQL 컨테이너를 사용하고, 각 테스트가 사용하는 고유 거래번호를
  * FK 순서에 맞춰 정리해 반복 실행과 테스트 순서 변경에도 영향을 받지 않게 한다.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestVanGateway.class)
+@Import({PostgresTestContainer.class, TestVanGateway.class})
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:sqlite:./build/payment-flow-integration-test.db",
         "payment.van.mode=simulated"
 })
 class PaymentFlowIntegrationTest {
@@ -82,7 +82,7 @@ class PaymentFlowIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    // JdbcTemplate은 API 호출 뒤 SQLite에 저장된 row를 SQL로 직접 확인하고 정리할 때 사용한다.
+    // JdbcTemplate은 API 호출 뒤 PostgreSQL에 저장된 row를 SQL로 직접 확인하고 정리할 때 사용한다.
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -411,7 +411,7 @@ class PaymentFlowIntegrationTest {
      * <p>
      * 이 메서드는 성공 결과를 임의로 만들어 반환하는 코드가 아니다.
      * 테스트용 HTTP 요청을 Controller에 보내고, 애플리케이션이 실제로 만든 응답 본문을 반환한다.
-     * 요청은 Controller -> Service -> Repository -> MyBatis -> SQLite 흐름을 그대로 거친다.
+     * 요청은 Controller -> Service -> Repository -> MyBatis -> PostgreSQL 흐름을 그대로 거친다.
      */
     private JsonNode approve(String posTrx) throws Exception {
         // %s는 문자열 자리표시자이고, formatted(posTrx)가 테스트별 거래번호를 그 자리에 넣는다.

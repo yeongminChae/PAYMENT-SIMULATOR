@@ -12,27 +12,28 @@ import java.time.Clock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-class RecoveryJobSchedulerProfileTest {
+class RecoveryJobSchedulerRegistrationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withPropertyValues("payment.recovery.schedule.enabled=true")
             .withBean(JobLauncher.class, () -> mock(JobLauncher.class))
             .withBean("recoveryJob", Job.class, () -> mock(Job.class))
             .withBean(Clock.class, Clock::systemUTC)
             .withUserConfiguration(RecoveryJobSchedulerTestConfig.class);
 
     @Test
-    void default_profile에서_schedule_enabled_true여도_scheduler가_등록되지_않는다() {
-        contextRunner.run(context -> assertThat(context)
-                .doesNotHaveBean(RecoveryJobScheduler.class));
+    void 프로파일_없이_schedule_enabled가_true이면_scheduler가_등록된다() {
+        contextRunner
+                .withPropertyValues("payment.recovery.schedule.enabled=true")
+                .run(context -> assertThat(context)
+                        .hasSingleBean(RecoveryJobScheduler.class));
     }
 
     @Test
-    void postgres_profile에서_schedule_enabled_true이면_scheduler가_등록된다() {
+    void 프로파일_없이_schedule_enabled가_false이면_scheduler가_등록되지_않는다() {
         contextRunner
-                .withInitializer(context -> context.getEnvironment().setActiveProfiles("postgres"))
+                .withPropertyValues("payment.recovery.schedule.enabled=false")
                 .run(context -> assertThat(context)
-                        .hasSingleBean(RecoveryJobScheduler.class));
+                        .doesNotHaveBean(RecoveryJobScheduler.class));
     }
 
     @Configuration(proxyBeanMethods = false)
