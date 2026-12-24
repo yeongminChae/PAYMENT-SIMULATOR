@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,7 +39,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 테스트 메서드 자체에는 transaction을 걸지 않아 운영 흐름과 같은 commit 경계를 사용한다.
  */
 @SpringBootTest
-@ActiveProfiles("postgres")
 @Import(PostgresTestcontainersConfig.class)
 class PostgresReversalConcurrencyIntegrationTest {
 

@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.integration.ip.tcp.connection.TcpNetServerConnectionFactory;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -42,7 +41,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(properties = "van.tcp.port=0")
-@ActiveProfiles("postgres")
 @Import(PostgresTestcontainersConfig.class)
 class VanTcpServerIntegrationTest {
 
