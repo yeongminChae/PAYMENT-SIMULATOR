@@ -63,8 +63,8 @@
 
 ## 3. 완료 기준
 
-- [x] `./gradlew build` 통과 (Docker 필요). 테스트 수는 시작 전과 같거나 많다 — 시작 전 수를 eval에 적는다
-- [x] `grep -ri sqlite` 결과가 문서의 이력 서술 외에 없다 (코드 · 설정 · 빌드 · 테스트)
+- [x] `./gradlew build` 통과 (Docker 필요). 테스트 수는 시작 전과 같거나 많다 — 시작 전 수를 eval에 적는다. 예외: VAN은 기동 테스트 2개를 하나로 합쳐(2.4 #6) 162 → 161
+- [x] `grep -ri sqlite` 결과가 문서의 이력 서술 외에 없다 (코드 · 설정 · 빌드 · 테스트). 대상은 두 앱 모듈이고, 끝난 실험 기록 `engineering-validation/`과 `.gitignore`는 뺀다
 - [x] `grep -r '@Profile("postgres")'` 결과 0
 - [x] 로컬: compose PostgreSQL 위에서 Payment · VAN을 프로파일 없이 띄우고 승인 1건 성공, 1분 뒤 Recovery 스케줄러 로그 1줄
 - [x] `docker compose down -v` 후 다시 띄워도 스키마 초기화 오류 없음
