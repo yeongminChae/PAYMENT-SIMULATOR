@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveRequest;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveResponse;
@@ -16,15 +17,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -56,14 +54,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * 등록되어 실제 승인 서비스가 주입받는 {@link VanGateway}를 대체하므로, 테스트가 관찰하는 횟수와 서비스가 호출한
  * 횟수가 같은 지점을 가리킨다.
  */
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-approval-concurrency-it.log"
 })
@@ -75,14 +68,6 @@ class PostgresApprovalConcurrencyIntegrationTest {
     private static final String PAN = "4242424242424242";
     private static final String EXPIRY_YY_MM = "2812";
     private static final String APPROVAL_NO = "A777000001";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_approval_concurrency_it")
-                    .withUsername("payment_sim_approval_concurrency_it")
-                    .withPassword("payment_sim_approval_concurrency_it");
 
     @Autowired
     private PaymentApprovalService approvalService;

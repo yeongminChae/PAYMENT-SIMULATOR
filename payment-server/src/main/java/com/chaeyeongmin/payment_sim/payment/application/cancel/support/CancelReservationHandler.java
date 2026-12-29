@@ -149,8 +149,8 @@ public class CancelReservationHandler {
             pendingCancelOpt = repository.insertPendingCancel(insertParam);
 
         } catch (DataIntegrityViolationException e) {
-            // SQLite/MyBatis 조합에서는 unique 충돌이 Optional.empty가 아니라
-            // DataIntegrityViolationException 계열 예외로 올라올 수 있다.
+            // DB와 드라이버에 따라 unique 충돌이 Optional.empty 대신
+            // DataIntegrityViolationException(DuplicateKeyException)으로 올 수 있어 두 경로를 모두 처리한다.
             // 이 경로에서는 VAN cancel을 호출하지 않고, 이미 생성된 PAYMENT_CANCEL row를 재조회해 재응답한다.
             log.warn("[cancel][C5-conflict] pending cancel insert conflict. posTrx={}, originalPosTrx={}, originalAttemptSeq={}",
                     posTrx,

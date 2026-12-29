@@ -1,11 +1,12 @@
 package com.chaeyeongmin.payment_sim;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.context.annotation.Import;
 
 @SpringBootTest
-@TestPropertySource(properties = "spring.datasource.url=jdbc:sqlite:./build/payment-sim-application-test.db")
+@Import(PostgresTestContainer.class)
 class PaymentSimApplicationTests {
 
 	@Test

@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveRequest;
 import com.chaeyeongmin.payment_sim.van.gateway.VanGateway;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -25,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @AutoConfigureMockMvc
 class PaymentApprovalConnectionRefusedIntegrationTest {
 
@@ -45,8 +48,6 @@ class PaymentApprovalConnectionRefusedIntegrationTest {
 
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url",
-                () -> "jdbc:sqlite:./build/payment-approval-connection-refused-test.db");
         registry.add("payment.van.mode", () -> "tcp");
         registry.add("payment.van.tcp.host", () -> "127.0.0.1");
         registry.add("payment.van.tcp.port", () -> CLOSED_PORT);

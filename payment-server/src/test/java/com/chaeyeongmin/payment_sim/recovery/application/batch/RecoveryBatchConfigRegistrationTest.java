@@ -11,7 +11,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-class RecoveryBatchConfigProfileTest {
+class RecoveryBatchConfigRegistrationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withBean(JobRepository.class, () -> mock(JobRepository.class))
@@ -21,18 +21,10 @@ class RecoveryBatchConfigProfileTest {
             .withUserConfiguration(RecoveryBatchConfigTestConfig.class);
 
     @Test
-    void default_profile에서는_recoveryJob이_등록되지_않는다() {
+    void 프로파일_없이_recoveryJob이_등록된다() {
         contextRunner.run(context -> assertThat(context)
-                .doesNotHaveBean("recoveryJob"));
-    }
-
-    @Test
-    void postgres_profile에서는_recoveryJob이_등록된다() {
-        contextRunner
-                .withInitializer(context -> context.getEnvironment().setActiveProfiles("postgres"))
-                .run(context -> assertThat(context)
-                        .hasBean("recoveryJob")
-                        .hasSingleBean(Job.class));
+                .hasBean("recoveryJob")
+                .hasSingleBean(Job.class));
     }
 
     @Configuration(proxyBeanMethods = false)

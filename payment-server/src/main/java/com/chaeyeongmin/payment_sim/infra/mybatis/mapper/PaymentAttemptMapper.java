@@ -39,7 +39,7 @@ public interface PaymentAttemptMapper {
     /**
      * 특정 posTrx(거래번호/포스TR)에 대한 "다음 attempt_seq"를 원자적으로 발급한다.
      * - row 없으면 1로 생성, 있으면 LAST_SEQ를 +1 갱신
-     * - SQLite UPSERT + RETURNING 으로 DB 레벨에서 원자성 보장
+     * - PostgreSQL UPSERT + RETURNING 으로 DB 레벨에서 원자성 보장
      *
      * @return 발급된 attempt_seq (1,2,3...)
      */

@@ -1,10 +1,11 @@
 package com.chaeyeongmin.payment_sim.infra.db;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
-@TestPropertySource(properties = "spring.datasource.url=jdbc:sqlite:./build/bin-catalog-sql-init-test.db")
+@Import(PostgresTestContainer.class)
 class BinCatalogSqlInitializationTest {
 
     @Autowired

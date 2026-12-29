@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.recovery.application.service.RecoveryTaskService;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryCandidate;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryTargetType;
@@ -9,12 +10,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,14 +20,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-recovery-task-registration-it.log"
 })
@@ -38,14 +31,6 @@ class PostgresRecoveryTaskRegistrationIntegrationTest {
     private static final String TEST_PREFIX = "R6P4-";
     private static final LocalDateTime CANDIDATE_SINCE =
             LocalDateTime.of(2026, 9, 7, 8, 0);
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_recovery_task_it")
-                    .withUsername("payment_sim_recovery_task_it")
-                    .withPassword("payment_sim_recovery_task_it");
 
     @Autowired
     private RecoveryTaskService recoveryTaskService;

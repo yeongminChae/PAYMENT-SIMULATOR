@@ -4,7 +4,6 @@ import com.chaeyeongmin.van_sim.infra.tcp.VanTcpMessageDispatcher;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.integration.dsl.IntegrationFlow;
 import org.springframework.integration.ip.dsl.Tcp;
 import org.springframework.integration.ip.tcp.connection.TcpNetServerConnectionFactory;
@@ -20,7 +19,6 @@ import org.springframework.integration.ip.tcp.serializer.ByteArrayLengthHeaderSe
  * 실제 업무 구분은 inbound gateway가 아니라 {@link VanTcpMessageDispatcher}가 messageType으로 수행한다.
  */
 @Configuration
-@Profile("postgres")
 public class VanTcpServerConfig {
 
     /**

@@ -5,6 +5,8 @@ import com.chaeyeongmin.van_sim.scenario.domain.cancel.CancelTransportBehavior;
 import com.chaeyeongmin.van_sim.scenario.application.cancel.CancelScenarioRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import com.chaeyeongmin.van_sim.support.PostgresTestcontainersConfig;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,7 +19,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "van.tcp.port=0")
+@Import(PostgresTestcontainersConfig.class)
 @AutoConfigureMockMvc
 class CancelScenarioControllerTest {
 

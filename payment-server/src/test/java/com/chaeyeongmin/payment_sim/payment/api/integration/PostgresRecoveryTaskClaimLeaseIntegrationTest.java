@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryTask;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryStatus;
 import com.chaeyeongmin.payment_sim.recovery.domain.RecoveryTargetType;
@@ -10,15 +11,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -38,14 +36,9 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-recovery-task-claim-lease-it.log"
 })
@@ -56,14 +49,6 @@ class PostgresRecoveryTaskClaimLeaseIntegrationTest {
     private static final LocalDateTime LEASE_EXPIRES_AT = LocalDateTime.of(2026, 9, 8, 10, 5);
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 9, 8, 9, 0);
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 9, 8, 9, 10);
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_recovery_task_claim_it")
-                    .withUsername("payment_sim_recovery_task_claim_it")
-                    .withPassword("payment_sim_recovery_task_claim_it");
 
     @Autowired
     private RecoveryTaskRepository repository;

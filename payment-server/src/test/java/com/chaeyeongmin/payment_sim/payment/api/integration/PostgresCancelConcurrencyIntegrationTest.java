@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelResultStatus;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveRequest;
@@ -26,16 +27,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -65,14 +63,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * 테스트 전용 {@link CountingVanGateway}는 Spring {@code @Primary} Bean으로 실제 {@link VanGateway}를 대체하며,
  * AtomicInteger로 approve/cancel 호출 횟수를 thread-safe하게 관찰한다.
  */
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/postgres-cancel-concurrency-it.log"
 })
@@ -86,14 +79,6 @@ class PostgresCancelConcurrencyIntegrationTest {
     private static final String EXPIRY_YY_MM = "2812";
     private static final String APPROVAL_NO = "A888000001";
     private static final String CANCEL_APPROVAL_NO = "C888000001";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_cancel_concurrency_it")
-                    .withUsername("payment_sim_cancel_concurrency_it")
-                    .withPassword("payment_sim_cancel_concurrency_it");
 
     @Autowired
     private PaymentApprovalService approvalService;

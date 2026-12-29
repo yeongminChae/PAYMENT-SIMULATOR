@@ -5,6 +5,8 @@ import com.chaeyeongmin.van_sim.scenario.domain.approval.IssuerResult;
 import com.chaeyeongmin.van_sim.scenario.domain.approval.TransportBehavior;
 import com.chaeyeongmin.van_sim.scenario.application.approval.ApprovalScenarioRegistry;
 import org.junit.jupiter.api.BeforeEach;
+import com.chaeyeongmin.van_sim.support.PostgresTestcontainersConfig;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,7 +18,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = "van.tcp.port=0")
+@Import(PostgresTestcontainersConfig.class)
 @AutoConfigureMockMvc
 class ApprovalScenarioControllerTest {
 

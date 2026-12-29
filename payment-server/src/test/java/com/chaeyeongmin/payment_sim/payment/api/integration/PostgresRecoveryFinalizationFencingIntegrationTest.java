@@ -1,5 +1,6 @@
-package com.chaeyeongmin.payment_sim.payment.api.integration.postgres;
+package com.chaeyeongmin.payment_sim.payment.api.integration;
 
+import com.chaeyeongmin.payment_sim.support.PostgresTestContainer;
 import com.chaeyeongmin.payment_sim.recovery.application.service.RecoveryFinalizationService;
 import com.chaeyeongmin.payment_sim.recovery.application.transaction.ClaimedRecoveryExecution;
 import com.chaeyeongmin.payment_sim.recovery.application.transaction.RecoveryExecutionTransactionService;
@@ -19,26 +20,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
 @SpringBootTest
+@Import(PostgresTestContainer.class)
 @TestPropertySource(properties = {
-        "spring.datasource.driver-class-name=org.postgresql.Driver",
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=classpath:schema-postgres.sql",
-        "spring.sql.init.data-locations=classpath:data-postgres.sql",
-        "spring.sql.init.continue-on-error=false",
         "payment.card.secret-key=postgres-testcontainers-card-secret-key",
         "logging.file.name=./build/logs/payment_sim_recovery_finalization_fencing_it.log"
 })
@@ -50,14 +43,6 @@ class PostgresRecoveryFinalizationFencingIntegrationTest {
     private static final String CANCEL_ORIGINAL_POS_TRX = TEST_PREFIX + "CANCEL-ORIGINAL-001";
     private static final String REVERSAL_TRX = TEST_PREFIX + "REVERSAL-001";
     private static final String REVERSAL_ORIGINAL_POS_TRX = TEST_PREFIX + "REVERSAL-ORIGINAL-001";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>("postgres:17")
-                    .withDatabaseName("payment_sim_finalization_fencing_it")
-                    .withUsername("payment_sim_finalization_fencing_it")
-                    .withPassword("payment_sim_finalization_fencing_it");
 
     @Autowired
     private RecoveryFinalizationService finalizationService;

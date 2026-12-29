@@ -17,7 +17,6 @@ import com.chaeyeongmin.van_sim.transaction.application.cancel.exception.CancelR
 import com.chaeyeongmin.van_sim.transaction.application.cancel.result.CancelResult;
 import com.chaeyeongmin.van_sim.transaction.application.cancel.support.CancelApprovalNumberGenerator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +44,6 @@ import java.util.Optional;
  * 신규 cancel을 CANCEL_DECLINED/ALREADY_REVERSED로 저장한다.
  */
 @Service
-@Profile("postgres")
 @RequiredArgsConstructor
 public class CancelServiceImpl implements CancelService {
 

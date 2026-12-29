@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-class RecoveryAdminControllerProfileTest {
+class RecoveryAdminControllerRegistrationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withBean(RecoveryAdminQueryService.class, () -> mock(RecoveryAdminQueryService.class))
@@ -18,17 +18,9 @@ class RecoveryAdminControllerProfileTest {
             .withUserConfiguration(RecoveryAdminControllerConfig.class);
 
     @Test
-    void postgres_profile이면_recovery_admin_controller가_등록된다() {
-        contextRunner
-                .withInitializer(context -> context.getEnvironment().setActiveProfiles("postgres"))
-                .run(context -> assertThat(context)
-                        .hasSingleBean(RecoveryAdminController.class));
-    }
-
-    @Test
-    void 기본_profile이면_recovery_admin_controller가_등록되지_않는다() {
+    void 프로파일_없이_recovery_admin_controller가_등록된다() {
         contextRunner.run(context -> assertThat(context)
-                .doesNotHaveBean(RecoveryAdminController.class));
+                .hasSingleBean(RecoveryAdminController.class));
     }
 
     @Configuration(proxyBeanMethods = false)

@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.Callable;
@@ -46,7 +45,6 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
  * 현재 테스트는 그 결함을 먼저 드러내기 위한 Phase 6-1 테스트다.
  */
 @SpringBootTest
-@ActiveProfiles("postgres")
 @Import(PostgresTestcontainersConfig.class)
 class PostgresCancelReversalConcurrencyIntegrationTest {
 

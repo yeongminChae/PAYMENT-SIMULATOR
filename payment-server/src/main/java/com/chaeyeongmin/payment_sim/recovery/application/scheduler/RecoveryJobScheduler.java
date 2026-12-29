@@ -5,7 +5,6 @@ import org.springframework.batch.core.*;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -15,10 +14,9 @@ import java.time.Clock;
  * 설정된 시간마다 Recovery Job을 실행한다.
  *
  * <p>{@code payment.recovery.schedule.enabled=true}일 때만 이 Bean이 만들어진다.
- * 기본값은 {@code false}이므로 운영자가 명시적으로 켜기 전에는 복구 배치를 실행하지 않는다.
+ * ADR-0021에 따라 기본값은 {@code true}이며, {@code false}로 설정하면 스케줄 실행을 끈다.
  */
 @Component
-@Profile("postgres")
 @ConditionalOnProperty(
         prefix = "payment.recovery.schedule",
         name = "enabled",

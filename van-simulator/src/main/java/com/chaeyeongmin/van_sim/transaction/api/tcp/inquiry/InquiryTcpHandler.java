@@ -10,7 +10,6 @@ import com.chaeyeongmin.van_sim.transaction.api.tcp.inquiry.exception.InquiryTcp
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -26,7 +25,6 @@ import java.util.Optional;
  * 정상적으로 조회 응답을 돌려주는 것이 목적이다.
  */
 @Component
-@Profile("postgres")
 @RequiredArgsConstructor
 @Slf4j
 public class InquiryTcpHandler {
