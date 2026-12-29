@@ -63,11 +63,11 @@
 
 ## 3. 완료 기준
 
-- [ ] `./gradlew build` 통과 (Docker 필요). 테스트 수는 시작 전과 같거나 많다 — 시작 전 수를 eval에 적는다
-- [ ] `grep -ri sqlite` 결과가 문서의 이력 서술 외에 없다 (코드 · 설정 · 빌드 · 테스트)
-- [ ] `grep -r '@Profile("postgres")'` 결과 0
-- [ ] 로컬: compose PostgreSQL 위에서 Payment · VAN을 프로파일 없이 띄우고 승인 1건 성공, 1분 뒤 Recovery 스케줄러 로그 1줄
-- [ ] `docker compose down -v` 후 다시 띄워도 스키마 초기화 오류 없음
+- [x] `./gradlew build` 통과 (Docker 필요). 테스트 수는 시작 전과 같거나 많다 — 시작 전 수를 eval에 적는다
+- [x] `grep -ri sqlite` 결과가 문서의 이력 서술 외에 없다 (코드 · 설정 · 빌드 · 테스트)
+- [x] `grep -r '@Profile("postgres")'` 결과 0
+- [x] 로컬: compose PostgreSQL 위에서 Payment · VAN을 프로파일 없이 띄우고 승인 1건 성공, 1분 뒤 Recovery 스케줄러 로그 1줄
+- [x] `docker compose down -v` 후 다시 띄워도 스키마 초기화 오류 없음
 
 ## 4. 공개 테스트 (먼저 넣음)
 
@@ -111,5 +111,5 @@
 | PA1-10 | README 실행 방법, 00 D11 "해결 (PA1)" 표시 | 문서 | `README.md` · `docs/phase2/00-플랫폼-차이.md` | Codex | 02 ~ 09 | 완료 | `ae1ad33` |
 | PA1-11 | 검증: `./gradlew build`, `grep sqlite` · `@Profile("postgres")` 0, 로컬 기동 · Recovery 로그 | 검증 | 3장 완료 기준 | Claude | 02 ~ 10 | 완료 | 2026-12-24: build 통과(Payment 510 · VAN 161), grep 0, 로컬 기동 · 승인 · Recovery 1분 주기 · `down -v` 재기동 확인 |
 | PA1-07b | 유니크 충돌 시 500 수정 + 회귀 테스트 `PendingInsertConflictIntegrationTest` | 버그 | `PaymentCancelRepositoryImpl` · `PaymentReversalRepositoryImpl` | Codex | 07 | 완료 | `f88cb22`. savepoint(`NESTED`) 방식 (사용자 결정 2026-12-28), Codex 구현 (사용자 결정 2026-12-29). build 통과(Payment 512 · VAN 161). **PA5로 넘김:** 같은 취소 번호를 서로 다른 원거래에 동시에 쓰면 진 쪽 첫 응답이 `RETRY_LATER` (재시도하면 `CONFLICT`). 취소는 충돌 뒤 취소 번호로 재조회하는 코드가 없고, 망취소는 MyBatis 로컬 캐시가 앞선 조회 결과를 돌려준다 (조회에 `flushCache="true"`를 넣으면 `CONFLICT` 확인) |
-| PA1-12 | eval 보고서 | 문서 | `docs/eval/PA1-PostgreSQL-통일.md` | Claude | 11, 07b | 대기 | S0-07 템플릿 |
-| PA1-13 | PR (`[PA1] PostgreSQL 통일 · Recovery 기본 켜기`) | 운영 | `feature/pa1-postgres` → `develop` | 사용자 | 12 | 대기 | 다음 단계 PA2 프로그램 목록을 이때 만든다 |
+| PA1-12 | eval 보고서 | 문서 | `docs/eval/PA1-PostgreSQL-통일.md` | Claude | 11, 07b | 완료 | [eval](../eval/PA1-PostgreSQL-통일.md) |
+| PA1-13 | PR (`[PA1] PostgreSQL 통일 · Recovery 기본 켜기`) | 운영 | `feature/pa1-postgres` → `develop` | Claude | 12 | 진행 | Codex 리뷰 통과 시 Claude가 머지 (사용자 결정 2026-12-29). 다음 단계 PA2 프로그램 목록을 이때 만든다 |
