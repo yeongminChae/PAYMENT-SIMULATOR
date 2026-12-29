@@ -2,9 +2,7 @@ package com.chaeyeongmin.payment_sim.payment.api.approval;
 
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +16,7 @@ import lombok.Setter;
  * - POS가 결제서버에 "승인"을 요청할 때 사용하는 입력 전문
  * <p>
  * 입력 규격(요약):
- * - posTrx : EOT에서 발급된 포스TR(거래번호). 예) 2301-20260121-9999-0022
+ * - posTrx : Retail-POS가 전달한 포스TR(거래번호). 예) 2301-20260121-9999-0022-01
  * - amount : 승인 금액(0 초과)
  * - card   : 검증용 카드 입력(민감정보 포함)
  * <p>
@@ -42,15 +40,10 @@ public class ApproveRequest {
 
     /**
      * [DTO] 승인 요청
-     * - posTrx : 대상 거래번호(포스TR). 예) 2376-20260118-9991-0023
+     * - posTrx : 대상 거래번호(포스TR). 예) 2376-20260118-9991-0023-01
      * - amount : 승인 금액(0 초과)
      * - card   : 카드 입력(검증 목적). PAN 원문 저장/로그 금지
      */
-    @NotBlank(message = "posTrx는 필수입니다.")
-    @Pattern(
-            regexp = "^\\d{4}-\\d{8}-\\d{4}-\\d{4}$",
-            message = "posTrx 형식이 올바르지 않습니다. (예: 2376-20260118-9991-0023)"
-    )
     private String posTrx;
 
     @Positive(message = "amount는 0보다 커야 합니다.")

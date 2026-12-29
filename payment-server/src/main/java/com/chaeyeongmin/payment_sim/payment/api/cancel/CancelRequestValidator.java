@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.api.cancel;
 
+import com.chaeyeongmin.payment_sim.payment.api.common.PosTrxFormat;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelRequest;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelValidationError;
 import com.chaeyeongmin.payment_sim.common.api.ResultCode;
@@ -29,11 +30,11 @@ public class CancelRequestValidator {
         // request null 체크
         if (request == null) return CancelValidationError.INVALID_REQUEST;
 
-        // posTrx null/blank 체크
-        if (isNotNullOrBlank(request.posTrx()) == false)
+        // posTrx 형식 검사
+        if (PosTrxFormat.isValid(request.posTrx()) == false)
             return CancelValidationError.INVALID_POS_TRX;
 
-        if (isNotNullOrBlank(request.originalPosTrx()) == false)
+        if (PosTrxFormat.isValid(request.originalPosTrx()) == false)
             return CancelValidationError.INVALID_ORIGINAL_POS_TRX;
 
         // attemptSeq <= 0 체크
@@ -58,13 +59,4 @@ public class CancelRequestValidator {
 
         return null;
     }
-
-    /**
-     * 문자열이 null이 아니고, 공백만으로 이루어지지 않았는지 검사한다.
-     * (검증 로직에서 반복되는 null/blank 체크를 단순화하기 위한 유틸)
-     */
-    private boolean isNotNullOrBlank(String str) {
-        return str != null && str.isBlank() == false;
-    }
-
 }

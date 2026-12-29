@@ -21,10 +21,8 @@ import jakarta.validation.constraints.Positive;
  * - 서비스에서 HMAC fingerprint를 생성해 원승인 attempt의 cardFingerprint와 비교한다.
  */
 public record CancelRequest(
-        @NotBlank
         String posTrx,
 
-        @NotBlank
         String originalPosTrx,
 
         @Positive

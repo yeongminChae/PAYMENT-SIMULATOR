@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.api.inquiry;
 
+import com.chaeyeongmin.payment_sim.payment.api.common.PosTrxFormat;
 import com.chaeyeongmin.payment_sim.payment.api.inquiry.InquiryRequest;
 import com.chaeyeongmin.payment_sim.payment.api.inquiry.InquiryValidationError;
 import com.chaeyeongmin.payment_sim.common.api.ResultCode;
@@ -26,8 +27,8 @@ public class InquiryRequestValidator {
         // request null 체크
         if (request == null) return InquiryValidationError.INVALID_REQUEST;
 
-        // posTrx null/blank 체크
-        if (isNotNullOrBlank(request.posTrx()) == false)
+        // posTrx 형식 검사
+        if (PosTrxFormat.isValid(request.posTrx()) == false)
             return InquiryValidationError.INVALID_POS_TRX;
 
         // attemptSeq <= 0 체크
@@ -36,13 +37,4 @@ public class InquiryRequestValidator {
         return null; // OK
 
     }
-
-    /**
-     * 문자열이 null이 아니고, 공백만으로 이루어지지 않았는지 검사한다.
-     * (검증 로직에서 반복되는 null/blank 체크를 단순화하기 위한 유틸)
-     */
-    private boolean isNotNullOrBlank(String str) {
-        return str != null && str.isBlank() == false;
-    }
-
 }

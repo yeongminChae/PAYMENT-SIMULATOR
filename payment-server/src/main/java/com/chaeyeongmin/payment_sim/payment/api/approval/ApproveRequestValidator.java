@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.api.approval;
 
+import com.chaeyeongmin.payment_sim.payment.api.common.PosTrxFormat;
 import com.chaeyeongmin.payment_sim.payment.api.common.CardInput;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveRequest;
 import com.chaeyeongmin.payment_sim.payment.api.approval.ApproveValidationError;
@@ -40,8 +41,8 @@ public class ApproveRequestValidator {
         // request 자체가 없으면 이후 로직을 진행할 수 없음
         if (request == null) return ApproveValidationError.INVALID_REQUEST;
 
-        // 거래번호(포스TR) 필수/공백 방지
-        if (isNotNullOrBlank(request.getPosTrx()) == false)
+        // 거래번호 형식 검사
+        if (PosTrxFormat.isValid(request.getPosTrx()) == false)
             return ApproveValidationError.INVALID_POS_TRX;
 
         // 승인 금액은 0 초과만 허용
@@ -55,13 +56,4 @@ public class ApproveRequestValidator {
 
         return null; // OK
     }
-
-    /**
-     * 문자열이 null이 아니고, 공백만으로 이루어지지 않았는지 검사한다.
-     * (검증 로직에서 반복되는 null/blank 체크를 단순화하기 위한 유틸)
-     */
-    private boolean isNotNullOrBlank(String str) {
-        return str != null && str.isBlank() == false;
-    }
-
 }

@@ -1,6 +1,5 @@
 package com.chaeyeongmin.payment_sim.payment.api.inquiry;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
 /**
@@ -15,9 +14,8 @@ import jakarta.validation.constraints.Positive;
 public record InquiryRequest(
         /**
          * 거래번호(포스TR)
-         * 예: 2376-20260215-9991-0101
+         * 예: 2376-20260215-9991-0101-01
          */
-        @NotBlank
         String posTrx,
 
         /**

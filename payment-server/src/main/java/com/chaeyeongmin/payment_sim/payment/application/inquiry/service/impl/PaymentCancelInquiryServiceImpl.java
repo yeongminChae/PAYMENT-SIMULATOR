@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.application.inquiry.service.impl;
 
+import com.chaeyeongmin.payment_sim.payment.api.inquiry.CancelInquiryRequestValidator;
 import com.chaeyeongmin.payment_sim.payment.api.inquiry.CancelInquiryRequest;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelResponse;
 import com.chaeyeongmin.payment_sim.payment.application.inquiry.service.PaymentCancelInquiryService;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class PaymentCancelInquiryServiceImpl implements PaymentCancelInquiryService {
 
+    private final CancelInquiryRequestValidator validator;
     private final CancelInquiryTxService transactionService;
     private final PaymentCancelRepository cancelRepository;
     private final VanInquiryAssembler assembler;
@@ -37,6 +39,7 @@ public class PaymentCancelInquiryServiceImpl implements PaymentCancelInquiryServ
 
     @Override
     public CancelResponse inquire(CancelInquiryRequest request) {
+        validator.validate(request);
 
         // cancel inquiry는 cancel posTrx(CURRENT_TRX_NO) 기준이다.
         // row 자체가 없으면 VAN에도 물어볼 대상이 없으므로 여기서 NOT_FOUND로 끝낸다.

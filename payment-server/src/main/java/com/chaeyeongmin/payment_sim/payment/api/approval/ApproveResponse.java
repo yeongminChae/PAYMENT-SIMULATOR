@@ -11,7 +11,7 @@ import lombok.Builder;
  * - 승인 처리 결과를 클라이언트(POS)에 반환한다.
  * <p>
  * 필드(요약):
- * - posTrx     : 거래번호(EOT로 발급된 포스TR)
+ * - posTrx     : 거래번호(Retail-POS가 전달한 포스TR)
  * - attemptSeq : 서버가 확정한 승인 시도 번호(항상 존재)
  * - approvalNo : 승인 성공 시 발급되는 승인번호(성공일 때만)
  * - declineCode: 거절 시 사유 코드(DECLINED일 때만)

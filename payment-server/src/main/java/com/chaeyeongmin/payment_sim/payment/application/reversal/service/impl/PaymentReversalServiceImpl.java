@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.application.reversal.service.impl;
 
+import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalRequestValidator;
 import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalRequest;
 import com.chaeyeongmin.payment_sim.payment.api.reversal.ReversalResponse;
 import com.chaeyeongmin.payment_sim.payment.application.reversal.service.PaymentReversalService;
@@ -36,6 +37,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class PaymentReversalServiceImpl implements PaymentReversalService {
 
+    private final ReversalRequestValidator validator;
     private final ReversalPrepareTxService prepareTxService;
     private final ReversalFinalizeTxService finalizeTxService;
     private final VanGateway vanGateway;
@@ -50,6 +52,7 @@ public class PaymentReversalServiceImpl implements PaymentReversalService {
      */
     @Override
     public ReversalResponse reverse(ReversalRequest request) {
+        validator.validate(request);
         // R1~R4: DB 기준 reversal 준비 트랜잭션.
         // - reversalPosTrx payload 충돌 검증, 원승인 lock, 원승인 상태 확인, 기존 reversal 재응답을 담당한다.
         // - UNKNOWN_TIMEOUT 원승인만 reversal 대상이며, 신규 요청은 PENDING row를 먼저 만든다.

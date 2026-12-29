@@ -1,7 +1,5 @@
 package com.chaeyeongmin.payment_sim.payment.api.inquiry;
 
-import jakarta.validation.constraints.NotBlank;
-
 /**
  * 취소 조회 API 요청 DTO.
  *
@@ -11,7 +9,6 @@ import jakarta.validation.constraints.NotBlank;
  * "이번 취소 요청 row" 기준으로 고정하기 위해서다.
  */
 public record CancelInquiryRequest(
-        @NotBlank
         String posTrx
 ) {
 }
