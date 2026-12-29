@@ -1,5 +1,6 @@
 package com.chaeyeongmin.van_sim.transaction.api.tcp.inquiry;
 
+import com.chaeyeongmin.van_sim.transaction.api.tcp.support.PosTrxProtocolValidator;
 import com.chaeyeongmin.van_sim.protocol.inquiry.InquiryRequestMessage;
 import com.chaeyeongmin.van_sim.protocol.inquiry.InquiryResponseMessage;
 import com.chaeyeongmin.van_sim.transaction.application.inquiry.service.InquiryService;
@@ -32,6 +33,7 @@ public class InquiryTcpHandler {
     private static final String PROTOCOL_VERSION = "1";
     private static final String MESSAGE_TYPE = "INQUIRY";
 
+    private final PosTrxProtocolValidator validator;
     private final ObjectMapper objectMapper;
     private final InquiryTcpMessageMapper tcpMessageMapper;
     private final InquiryService inquiryService;
@@ -133,7 +135,7 @@ public class InquiryTcpHandler {
                 || MESSAGE_TYPE.equals(request.messageType()) == false
                 || isBlank(request.requestId())
                 || request.targetType() == null
-                || isBlank(request.targetTrxNo())
+                || validator.isInvalid(request.targetTrxNo())
                 || isInvalidTargetAttemptSeq(request)) {
             throw new InquiryTcpMessageException("INQUIRY_TCP_REQUEST_INVALID");
         }

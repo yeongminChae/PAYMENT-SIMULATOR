@@ -55,11 +55,11 @@ public class VanCancel {
     private String vanCancelTrxId;
 
     // 이번 취소 요청의 POS 거래번호. 같은 값이 재요청되면 멱등성/충돌 판단 대상이 된다.
-    @Column(name = "cancel_pos_trx", length = 23, nullable = false)
+    @Column(name = "cancel_pos_trx", length = 26, nullable = false)
     private String cancelPosTrx;
 
     // 취소 대상 원승인의 POS 거래번호.
-    @Column(name = "original_pos_trx", length = 23, nullable = false)
+    @Column(name = "original_pos_trx", length = 26, nullable = false)
     private String originalPosTrx;
 
     // 취소 대상 원승인의 attemptSeq. originalPosTrx와 함께 원승인 1건을 식별한다.

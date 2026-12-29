@@ -56,11 +56,11 @@ public class VanReversal {
     private String vanReversalTrxId;
 
     // 이번 reversal 요청의 POS 거래번호. 같은 값은 replay/충돌 판단 대상이다.
-    @Column(name = "reversal_pos_trx", length = 23, nullable = false)
+    @Column(name = "reversal_pos_trx", length = 26, nullable = false)
     private String reversalPosTrx;
 
     // reversal 대상 원승인의 POS 거래번호.
-    @Column(name = "original_pos_trx", length = 23, nullable = false)
+    @Column(name = "original_pos_trx", length = 26, nullable = false)
     private String originalPosTrx;
 
     // reversal 대상 원승인의 attemptSeq. originalPosTrx와 함께 원승인 1건을 식별한다.

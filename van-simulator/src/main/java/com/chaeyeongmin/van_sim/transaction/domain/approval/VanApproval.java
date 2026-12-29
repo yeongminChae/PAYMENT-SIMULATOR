@@ -45,7 +45,7 @@ public class VanApproval {
     @Column(name = "van_trx_id", length = 50, nullable = false)
     private String vanTrxId;
 
-    @Column(name = "pos_trx", length = 23, nullable = false)
+    @Column(name = "pos_trx", length = 26, nullable = false)
     private String posTrx;
 
     @Column(name = "attempt_seq", nullable = false)
