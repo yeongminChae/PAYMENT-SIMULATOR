@@ -398,9 +398,10 @@ R6
 
 ## API Summary
 
+Retail-POS가 보내는 `posTrx`는 점포-영업일-POS-거래번호-결제순번 형식입니다. 예를 들어 `2301-20261126-0003-0042-01`의 마지막 두 자리는 결제순번(01~99)입니다.
+
 | 기능 | Method | Path |
 |---|---|---|
-| POS 거래번호 발급 | POST | `/api/v1/pos-trx/issue` |
 | 승인 | POST | `/api/v1/payments/approve` |
 | 승인 조회 | POST | `/api/v1/payments/inquiry` |
 | 전체 취소 | POST | `/api/v1/payments/cancel` |
