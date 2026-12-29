@@ -106,7 +106,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 APPROVED attempt와 같은 payload로 승인 재요청하면 DB의 기존 승인 결과를 재응답한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1001인 기존 PaymentAttempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1001-01인 기존 PaymentAttempt가 존재한다.
      * - 기존 attemptSeq=1, finalStatus=APPROVED, amount=20000이다.
      * - 기존 cardBin=42424242, cardLast4=4242, approvalNo=A151472400이다.
      * <p>
@@ -120,7 +120,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingApproved_samePayload_shouldReturnExistingApproved_withoutVanAndInsert() {
-        String posTrx = "2376-20260521-9991-1001";
+        String posTrx = "2376-20260521-9991-1001-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424242424242");
         PaymentAttempt existing = attempt(
                 PaymentFinalStatus.APPROVED.name(),
@@ -158,7 +158,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 APPROVED attempt와 cardLast4가 다른 payload로 승인 재요청하면 CONFLICT를 반환한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1001인 기존 APPROVED attempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1001-01인 기존 APPROVED attempt가 존재한다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242이다.
      * <p>
      * When:
@@ -172,7 +172,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingApproved_differentCardLast4_shouldThrowConflict_withoutVanAndInsert() {
-        String posTrx = "2376-20260521-9991-1001";
+        String posTrx = "2376-20260521-9991-1001-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424211111111");
 
         when(repository.findLatestByPosTrx(posTrx)).thenReturn(Optional.of(approvedAttempt(1, 20000)));
@@ -258,7 +258,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 APPROVED attempt와 amount가 다른 payload로 승인 재요청하면 CONFLICT를 반환한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1002인 기존 APPROVED attempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1002-01인 기존 APPROVED attempt가 존재한다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242이다.
      * <p>
      * When:
@@ -272,7 +272,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingApproved_differentAmount_shouldThrowConflict_withoutVanAndInsert() {
-        String posTrx = "2376-20260521-9991-1002";
+        String posTrx = "2376-20260521-9991-1002-01";
         ApproveRequest request = approveRequest(posTrx, 50000, "4242424242424242");
 
         when(repository.findLatestByPosTrx(posTrx)).thenReturn(Optional.of(approvedAttempt(1, 20000)));
@@ -300,7 +300,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 PROCESSING attempt와 다른 payload로 승인 재요청하면 CONFLICT를 반환한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1003인 기존 PaymentAttempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1003-01인 기존 PaymentAttempt가 존재한다.
      * - 기존 finalStatus는 null이고, 서비스에서는 PROCESSING으로 해석된다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242이다.
      * <p>
@@ -315,7 +315,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingProcessing_differentPayload_shouldThrowConflict_withoutVanAndInsert() {
-        String posTrx = "2376-20260521-9991-1003";
+        String posTrx = "2376-20260521-9991-1003-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424211111111");
         PaymentAttempt existing = attempt(null, null, null, "42424242", "4242", 1, 20000);
 
@@ -344,7 +344,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 UNKNOWN_TIMEOUT attempt와 다른 payload로 승인 재요청하면 CONFLICT를 반환한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1004인 기존 UNKNOWN_TIMEOUT attempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1004-01인 기존 UNKNOWN_TIMEOUT attempt가 존재한다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242이다.
      * <p>
      * When:
@@ -358,7 +358,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingUnknownTimeout_differentPayload_shouldThrowConflict_withoutVanAndInsert() {
-        String posTrx = "2376-20260521-9991-1004";
+        String posTrx = "2376-20260521-9991-1004-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424211111111");
         PaymentAttempt existing = attempt(
                 PaymentFinalStatus.UNKNOWN_TIMEOUT.name(),
@@ -395,7 +395,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 DECLINED attempt와 같은 payload로 승인 재요청하면 새 attempt를 허용한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1006인 기존 DECLINED attempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1006-01인 기존 DECLINED attempt가 존재한다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242, declineCode=INSUFFICIENT_FUNDS이다.
      * - 신규 attemptSeq=2가 발급되고, VAN/DB update 결과는 APPROVED/A222222222로 mock 처리한다.
      * <p>
@@ -409,7 +409,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingDeclined_samePayload_shouldAllowNewAttempt() {
-        String posTrx = "2376-20260521-9991-1006";
+        String posTrx = "2376-20260521-9991-1006-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424242424242");
         int newAttemptSeq = 2;
         VanApproveRequest vanRequest = vanApproveRequest(posTrx, newAttemptSeq, 20000, "4242424242424242");
@@ -439,7 +439,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      * 기존 DECLINED attempt와 다른 payload로 승인 재요청해도 새 attempt를 허용한다.
      * <p>
      * Given:
-     * - posTrx=2376-20260521-9991-1007인 기존 DECLINED attempt가 존재한다.
+     * - posTrx=2376-20260521-9991-1007-01인 기존 DECLINED attempt가 존재한다.
      * - 기존 amount=20000, cardBin=42424242, cardLast4=4242, declineCode=INSUFFICIENT_FUNDS이다.
      * - 신규 attemptSeq=2가 발급되고, VAN/DB update 결과는 APPROVED/A333333333로 mock 처리한다.
      * <p>
@@ -454,7 +454,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_existingDeclined_differentPayload_shouldAllowNewAttempt() {
-        String posTrx = "2376-20260521-9991-1007";
+        String posTrx = "2376-20260521-9991-1007-01";
         ApproveRequest request = approveRequest(posTrx, 30000, "4242424211111111");
         int newAttemptSeq = 2;
         VanApproveRequest vanRequest = vanApproveRequest(posTrx, newAttemptSeq, 30000, "4242424211111111");
@@ -484,7 +484,7 @@ class PaymentApprovalServiceImplIdempotencyTest {
      */
     @Test
     void approve_updateMissAndRereadEmpty_shouldLogUnknownTimeoutEvent() {
-        String posTrx = "2376-20260521-9991-1008";
+        String posTrx = "2376-20260521-9991-1008-01";
         ApproveRequest request = approveRequest(posTrx, 20000, "4242424242424242");
         int attemptSeq = 1;
         VanApproveRequest vanRequest = vanApproveRequest(posTrx, attemptSeq, 20000, "4242424242424242");

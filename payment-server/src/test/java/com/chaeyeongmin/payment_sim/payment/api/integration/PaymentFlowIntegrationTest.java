@@ -43,18 +43,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class PaymentFlowIntegrationTest {
 
-    private static final String APPROVE_POS_TRX_IT_APP_001 = "2376-20260601-9991-1001";
-    private static final String APPROVE_POS_TRX_IT_APP_002 = "2376-20260601-9991-1002";
-    private static final String APPROVE_POS_TRX_IT_APP_003 = "2376-20260601-9991-1003";
-    private static final String APPROVE_POS_TRX_IT_APP_004 = "2376-20260601-9991-1004";
-    private static final String APPROVE_POS_TRX_IT_APP_005 = "2376-20260601-9991-1005";
-    private static final String APPROVE_POS_TRX_IT_APP_006 = "2376-20260601-9991-1006";
-    private static final String APPROVE_POS_TRX_IT_APP_007 = "2376-20260601-9991-1017";
-    private static final String APPROVE_POS_TRX_IT_APP_008 = "2376-20260601-9991-1008";
-    private static final String CANCEL_POS_TRX_IT_APP_005 = "2376-20260601-9991-2001";
-    private static final String CANCEL_POS_TRX_IT_APP_006 = "2376-20260601-9991-2003";
-    private static final String FIRST_CANCEL_POS_TRX_IT_APP_007 = "2376-20260601-9991-2007";
-    private static final String SECOND_CANCEL_POS_TRX_IT_APP_007 = "2376-20260601-9991-2008";
+    private static final String APPROVE_POS_TRX_IT_APP_001 = "2376-20260601-9991-1001-01";
+    private static final String APPROVE_POS_TRX_IT_APP_002 = "2376-20260601-9991-1002-01";
+    private static final String APPROVE_POS_TRX_IT_APP_003 = "2376-20260601-9991-1003-01";
+    private static final String APPROVE_POS_TRX_IT_APP_004 = "2376-20260601-9991-1004-01";
+    private static final String APPROVE_POS_TRX_IT_APP_005 = "2376-20260601-9991-1005-01";
+    private static final String APPROVE_POS_TRX_IT_APP_006 = "2376-20260601-9991-1006-01";
+    private static final String APPROVE_POS_TRX_IT_APP_007 = "2376-20260601-9991-1017-01";
+    private static final String APPROVE_POS_TRX_IT_APP_008 = "2376-20260601-9991-1008-01";
+    private static final String CANCEL_POS_TRX_IT_APP_005 = "2376-20260601-9991-2001-01";
+    private static final String CANCEL_POS_TRX_IT_APP_006 = "2376-20260601-9991-2003-01";
+    private static final String FIRST_CANCEL_POS_TRX_IT_APP_007 = "2376-20260601-9991-2007-01";
+    private static final String SECOND_CANCEL_POS_TRX_IT_APP_007 = "2376-20260601-9991-2008-01";
 
     private static final List<String> APPROVE_POS_TRXS = List.of(
             APPROVE_POS_TRX_IT_APP_001,
@@ -64,7 +64,9 @@ class PaymentFlowIntegrationTest {
             APPROVE_POS_TRX_IT_APP_005,
             APPROVE_POS_TRX_IT_APP_006,
             APPROVE_POS_TRX_IT_APP_007,
-            APPROVE_POS_TRX_IT_APP_008
+            APPROVE_POS_TRX_IT_APP_008,
+            "2376-20260601-9991-1099-01",
+            "2376-20260601-9991-1099-02"
     );
 
     private static final List<String> CANCEL_POS_TRXS = List.of(
@@ -97,6 +99,26 @@ class PaymentFlowIntegrationTest {
     @AfterEach
     void cleanAfter() {
         cleanupTestData();
+    }
+
+    @Test
+    void 거절_후에는_같은_결제순번으로_다시_승인한다() throws Exception {
+        String trx = APPROVE_POS_TRX_IT_APP_002;
+        assertEquals("DECLINED", approveDeclined(trx).path("result_code").asText());
+        JsonNode retry = approve(trx);
+        assertEquals("OK", retry.path("result_code").asText());
+        assertEquals(2, retry.path("data").path("attemptSeq").asInt());
+    }
+
+    @Test
+    void 시간초과_후_다른_카드는_다음_결제순번으로_승인한다() throws Exception {
+        String trx = "2376-20260601-9991-1099-01";
+        assertEquals("UNKNOWN_TIMEOUT", approveUnknownTimeout(trx).path("result_code").asText());
+        JsonNode conflict = approve(trx);
+        assertEquals("POS_TRX_ALREADY_USED", conflict.path("message").asText());
+        JsonNode next = approve("2376-20260601-9991-1099-02");
+        assertEquals("OK", next.path("result_code").asText());
+        assertEquals(1, next.path("data").path("attemptSeq").asInt());
     }
 
     @Test

@@ -40,7 +40,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class CancelTcpHandlerTest {
 
-    private static final String OTHER_CANCEL_POS_TRX = "2301-20260808-9999-9999";
+    private static final String OTHER_CANCEL_POS_TRX = "2301-20260808-9999-9999-01";
 
     @Mock
     private CancelService cancelService;
@@ -281,8 +281,8 @@ class CancelTcpHandlerTest {
                 "2",
                 "CANCEL",
                 "REQ-CANCEL-001",
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 "VAN-APPROVAL-001",
                 "APPROVAL-001",
@@ -312,8 +312,8 @@ class CancelTcpHandlerTest {
                 "1",
                 "APPROVAL",
                 "REQ-CANCEL-001",
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 "VAN-APPROVAL-001",
                 "APPROVAL-001",
@@ -386,29 +386,29 @@ class CancelTcpHandlerTest {
         return Stream.of(
                 // requestId는 업무 원장 key는 아니지만, TCP 요청/응답 correlation에 필수다.
                 // 비어 있으면 Payment Server가 어떤 요청의 응답인지 확인할 수 없다.
-                Arguments.of("blank requestId", requestWith("1", "CANCEL", "  ", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("blank requestId", requestWith("1", "CANCEL", "  ", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
 
                 // cancelPosTrx는 이번 취소 요청의 현거래번호다.
                 // blank 값이나 존재하지 않는 날짜가 포함된 값은 VAN 취소 원장 key로 사용할 수 없다.
-                Arguments.of("blank cancelPosTrx", requestWith("1", "CANCEL", "REQ-CANCEL-001", "  ", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
-                Arguments.of("invalid cancelPosTrx date", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260230-9999-0002", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("blank cancelPosTrx", requestWith("1", "CANCEL", "REQ-CANCEL-001", "  ", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("invalid cancelPosTrx date", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260230-9999-0002-01", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
 
                 // originalPosTrx는 취소 대상 원승인 거래번호다.
                 // 형식이나 날짜가 깨지면 원승인 row lock/조회 대상으로 내려가면 안 된다.
-                Arguments.of("invalid originalPosTrx", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-1", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
-                Arguments.of("invalid originalPosTrx date", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260230-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("invalid originalPosTrx", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-1", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("invalid originalPosTrx date", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260230-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
 
                 // attemptSeq는 원승인의 시도 순번이므로 1 이상의 값이어야 한다.
-                Arguments.of("zero originalAttemptSeq", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 0, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
-                Arguments.of("negative originalAttemptSeq", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", -1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("zero originalAttemptSeq", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 0, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
+                Arguments.of("negative originalAttemptSeq", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", -1, "VAN-APPROVAL-001", "APPROVAL-001", 10_000)),
 
                 // 원승인 VAN 거래번호와 승인번호는 원승인 payload 일치 검증에 필요하다.
-                Arguments.of("blank originalVanTrxId", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, "  ", "APPROVAL-001", 10_000)),
-                Arguments.of("blank originalApprovalNo", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "  ", 10_000)),
+                Arguments.of("blank originalVanTrxId", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, "  ", "APPROVAL-001", 10_000)),
+                Arguments.of("blank originalApprovalNo", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "  ", 10_000)),
 
                 // 현재 Cancel은 전액취소만 지원하므로 amount는 양수여야 한다.
-                Arguments.of("zero amount", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", 0)),
-                Arguments.of("negative amount", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, "VAN-APPROVAL-001", "APPROVAL-001", -1))
+                Arguments.of("zero amount", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", 0)),
+                Arguments.of("negative amount", requestWith("1", "CANCEL", "REQ-CANCEL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, "VAN-APPROVAL-001", "APPROVAL-001", -1))
         );
     }
 
@@ -420,8 +420,8 @@ class CancelTcpHandlerTest {
                 "1",
                 "CANCEL",
                 "REQ-CANCEL-001",
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 "VAN-APPROVAL-001",
                 "APPROVAL-001",

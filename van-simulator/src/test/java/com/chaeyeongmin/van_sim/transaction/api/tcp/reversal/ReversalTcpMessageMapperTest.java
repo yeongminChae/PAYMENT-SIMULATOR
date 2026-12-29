@@ -106,8 +106,8 @@ class ReversalTcpMessageMapperTest {
                 "1",
                 "REVERSAL",
                 "REQ-REVERSAL-001",
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000
         );
@@ -123,7 +123,7 @@ class ReversalTcpMessageMapperTest {
         return new ReversalResult(
                 "VAN-REVERSAL-001",
                 reversalPosTrx,
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000,
                 status,

@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class PaymentApprovalConnectionRefusedIntegrationTest {
 
-    private static final String POS_TRX = "2376-20260828-9991-2401";
+    private static final String POS_TRX = "2376-20260828-9991-2401-01";
     private static final int CLOSED_PORT = findClosedLocalPort();
 
     @Autowired

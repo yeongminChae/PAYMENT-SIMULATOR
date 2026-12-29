@@ -28,7 +28,7 @@ class ApprovalEventRecorderTest {
 
     @Test
     void 일반_approval_event는_record로_기록한다() {
-        approvalEventRecorder.recordApprovalAttemptCreated("2376-20260930-9991-0001", 1);
+        approvalEventRecorder.recordApprovalAttemptCreated("2376-20260930-9991-0001-01", 1);
 
         ArgumentCaptor<PaymentEventLogInsertParam> captor =
                 ArgumentCaptor.forClass(PaymentEventLogInsertParam.class);
@@ -37,7 +37,7 @@ class ApprovalEventRecorderTest {
 
         PaymentEventLogInsertParam event = captor.getValue();
         assertThat(event.eventType()).isEqualTo(PaymentEventType.APPROVE_ATTEMPT_CREATED);
-        assertThat(event.posTrx()).isEqualTo("2376-20260930-9991-0001");
+        assertThat(event.posTrx()).isEqualTo("2376-20260930-9991-0001-01");
         assertThat(event.attemptSeq()).isEqualTo(1);
         assertThat(event.statusSnapshot()).isEqualTo(PaymentFinalStatus.PROCESSING.name());
         assertThat(event.note()).isEqualTo("approval attempt created");
@@ -45,7 +45,7 @@ class ApprovalEventRecorderTest {
 
     @Test
     void approve_conflict는_recordAfterRollback으로_기록한다() {
-        String posTrx = "2376-20260930-9991-0002";
+        String posTrx = "2376-20260930-9991-0002-01";
         PaymentAttempt latest = latestAttempt();
 
         approvalEventRecorder.recordApprovalConflict(

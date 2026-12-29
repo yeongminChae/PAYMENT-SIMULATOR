@@ -72,7 +72,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 class PostgresCancelConcurrencyIntegrationTest {
 
     private static final int REQUEST_COUNT = 20;
-    private static final String ORIGINAL_POS_TRX = "2376-20260806-9911-3301";
+    private static final String ORIGINAL_POS_TRX = "2376-20260806-9911-3301-01";
     private static final String CANCEL_POS_TRX_PREFIX = "2376-20260806-9911-43";
     private static final int AMOUNT = 10000;
     private static final String PAN = "4242424242424242";
@@ -141,7 +141,7 @@ class PostgresCancelConcurrencyIntegrationTest {
         ApproveResponse approve = approvalService.approve(approveRequest());
         assertEquals(PaymentFinalStatus.APPROVED, approve.finalStatus());
 
-        CancelResponse cancel = cancelService.cancel(cancelRequest(CANCEL_POS_TRX_PREFIX + "01", approve.attemptSeq()));
+        CancelResponse cancel = cancelService.cancel(cancelRequest(CANCEL_POS_TRX_PREFIX + "01-01", approve.attemptSeq()));
 
         assertAll(
                 () -> assertEquals(CancelResultStatus.CANCELLED, cancel.cancelStatus()),
@@ -161,7 +161,7 @@ class PostgresCancelConcurrencyIntegrationTest {
         assertEquals(APPROVAL_NO, approve.approvalNo());
 
         List<String> cancelPosTrxs = IntStream.rangeClosed(1, REQUEST_COUNT)
-                .mapToObj(i -> CANCEL_POS_TRX_PREFIX + "%02d".formatted(i))
+                .mapToObj(i -> CANCEL_POS_TRX_PREFIX + "%02d-01".formatted(i))
                 .toList();
 
         ExecutorService executor = Executors.newFixedThreadPool(REQUEST_COUNT);

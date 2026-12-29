@@ -63,7 +63,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 class PostgresApprovalConcurrencyIntegrationTest {
 
     private static final int REQUEST_COUNT = 20;
-    private static final String POS_TRX = "2376-20260806-9911-3201";
+    private static final String POS_TRX = "2376-20260806-9911-3201-01";
     private static final int AMOUNT = 10000;
     private static final String PAN = "4242424242424242";
     private static final String EXPIRY_YY_MM = "2812";

@@ -57,7 +57,7 @@ class TcpReversalOperationTest {
 
     @Test
     void 기존_reversal요청을_TCP_REVERSAL_전문으로_변환하고_REVERSED_SUCCESS_응답을_업무응답으로_변환한다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0301");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0301-01");
         VanReversalTcpResponse tcpResponse = reversalTcpResponse(
                 request,
                 VanReversalTcpStatus.REVERSED,
@@ -98,7 +98,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_ALREADY_REVERSED_reversal응답을_REVERSED_업무응답으로_변환한다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0302");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0302-01");
         VanReversalTcpResponse tcpResponse = reversalTcpResponse(
                 request,
                 VanReversalTcpStatus.REVERSED,
@@ -121,7 +121,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_REVERSAL_DECLINED_reversal응답을_업무응답으로_변환한다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0303");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0303-01");
         VanReversalTcpResponse tcpResponse = reversalTcpResponse(
                 request,
                 VanReversalTcpStatus.REVERSAL_DECLINED,
@@ -144,7 +144,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_REVERSAL_응답의_correlation이_다르면_예외를_던진다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0304");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0304-01");
         VanReversalTcpResponse mismatchedResponse = new VanReversalTcpResponse(
                 "1",
                 "REVERSAL_RESPONSE",
@@ -169,7 +169,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_REVERSAL_응답의_상태_조합이_모순이면_예외를_던진다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0305");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0305-01");
         VanReversalTcpResponse invalidResponse = reversalTcpResponse(
                 request,
                 VanReversalTcpStatus.REVERSED,
@@ -189,7 +189,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_REVERSAL_request_not_sent이면_request_not_sent로_변환한다() {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0306");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0306-01");
 
         when(vanTcpClient.send(any(byte[].class)))
                 .thenThrow(new VanTcpRequestNotSentException(new RuntimeException("connect failed")));
@@ -201,7 +201,7 @@ class TcpReversalOperationTest {
 
     @Test
     void TCP_REVERSAL_응답_timeout이면_timeout으로_변환한다() {
-        VanReversalRequest request = reversalRequest("2301-20260808-9999-0307");
+        VanReversalRequest request = reversalRequest("2301-20260808-9999-0307-01");
 
         when(vanTcpClient.send(any(byte[].class)))
                 .thenThrow(new VanTcpResponseTimeoutException(
@@ -215,7 +215,7 @@ class TcpReversalOperationTest {
 
     @Test
     void reversal이_이미_cancel된_원승인이라는_TCP응답을_정상_변환한다() throws Exception {
-        VanReversalRequest request = reversalRequest("2301-20260907-9999-0301");
+        VanReversalRequest request = reversalRequest("2301-20260907-9999-0301-01");
         VanReversalTcpResponse tcpResponse = reversalTcpResponse(
                 request,
                 VanReversalTcpStatus.REVERSAL_DECLINED,
@@ -237,7 +237,7 @@ class TcpReversalOperationTest {
     private VanReversalRequest reversalRequest(String reversalPosTrx) {
         return VanReversalRequest.builder()
                 .reversalPosTrx(reversalPosTrx)
-                .originalPosTrx("2301-20260808-9999-0101")
+                .originalPosTrx("2301-20260808-9999-0101-01")
                 .originalAttemptSeq(1)
                 .amount(10_000)
                 .build();

@@ -20,8 +20,8 @@ class PaymentCancelRepositoryImplTest {
         PaymentCancelMapper mapper = mock(PaymentCancelMapper.class);
         PaymentCancelRepositoryImpl repository = new PaymentCancelRepositoryImpl(mapper);
         CancelResultUpdateParam param = CancelResultUpdateParam.cancelled(
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 "VAN-CANCEL-001",
                 "CANCEL-APPROVAL-001"

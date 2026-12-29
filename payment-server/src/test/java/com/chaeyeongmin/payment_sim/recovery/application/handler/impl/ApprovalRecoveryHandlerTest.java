@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 
 class ApprovalRecoveryHandlerTest {
 
-    private static final String POS_TRX = "2301-20260910-9991-1001";
+    private static final String POS_TRX = "2301-20260910-9991-1001-01";
     private static final int ATTEMPT_SEQ = 1;
     private static final String CARD_LAST4 = "1234";
     private static final String STORED_VAN_TRX_ID = "VAN-APPROVAL-STORED-0001";

@@ -214,7 +214,7 @@ class CancelServiceImplTest {
         VanCancel existingCancel = cancelledLedger(existingCommand);
 
         CancelCommand newCommand = new CancelCommand(
-                "2301-20260808-9999-0008",
+                "2301-20260808-9999-0008-01",
                 existingCommand.originalPosTrx(),
                 existingCommand.originalAttemptSeq(),
                 existingCommand.originalVanTrxId(),
@@ -256,8 +256,8 @@ class CancelServiceImplTest {
 
     private CancelCommand newCommand(String cancelPosTrxSuffix) {
         return new CancelCommand(
-                "2301-20260808-9999-" + cancelPosTrxSuffix,
-                "2301-20260808-9999-1001",
+                "2301-20260808-9999-" + cancelPosTrxSuffix + "-01",
+                "2301-20260808-9999-1001-01",
                 1,
                 "VAN-APPROVAL-ORIGINAL-001",
                 "APPROVAL-ORIGINAL-001",

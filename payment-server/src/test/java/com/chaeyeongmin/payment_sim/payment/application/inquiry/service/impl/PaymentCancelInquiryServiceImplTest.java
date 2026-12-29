@@ -1,5 +1,6 @@
 package com.chaeyeongmin.payment_sim.payment.application.inquiry.service.impl;
 
+import com.chaeyeongmin.payment_sim.payment.api.inquiry.CancelInquiryRequestValidator;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelResultStatus;
 import com.chaeyeongmin.payment_sim.payment.api.inquiry.CancelInquiryRequest;
 import com.chaeyeongmin.payment_sim.payment.api.cancel.CancelResponse;
@@ -43,8 +44,8 @@ import static org.mockito.Mockito.when;
  */
 class PaymentCancelInquiryServiceImplTest {
 
-    private static final String CANCEL_POS_TRX = "2376-20260903-9991-2001";
-    private static final String ORIGINAL_POS_TRX = "2376-20260903-9991-1001";
+    private static final String CANCEL_POS_TRX = "2376-20260903-9991-2001-01";
+    private static final String ORIGINAL_POS_TRX = "2376-20260903-9991-1001-01";
     private static final int ORIGINAL_ATTEMPT_SEQ = 1;
     private static final String VAN_CANCEL_TRX_ID = "VAN-CANCEL-INQUIRY-0001";
     private static final String CANCEL_APPROVAL_NO = "CANCEL-APPROVAL-0001";
@@ -63,6 +64,7 @@ class PaymentCancelInquiryServiceImplTest {
         transactionService = mock(CancelInquiryTxService.class);
 
         service = new PaymentCancelInquiryServiceImpl(
+                new CancelInquiryRequestValidator(),
                 transactionService,
                 cancelRepository,
                 assembler,

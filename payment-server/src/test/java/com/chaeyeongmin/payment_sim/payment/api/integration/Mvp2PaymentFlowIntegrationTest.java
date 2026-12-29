@@ -52,21 +52,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class Mvp2PaymentFlowIntegrationTest {
 
-    private static final String APPROVE_POS_TRX_IT_2_API_DECLINED = "2376-20260601-9991-1101";
-    private static final String APPROVE_POS_TRX_IT_2_API_UNKNOWN = "2376-20260601-9991-1102";
-    private static final String APPROVE_POS_TRX_IT_2_INQ_UNKNOWN_TO_APPROVED = "2376-20260601-9991-1103";
-    private static final String APPROVE_POS_TRX_IT_2_CANCEL_SUCCESS = "2376-20260601-9991-1104";
-    private static final String APPROVE_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-1105";
-    private static final String APPROVE_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-1106";
-    private static final String APPROVE_POS_TRX_IT_2_BIN = "2376-20260601-9991-1107";
-    private static final String APPROVE_POS_TRX_IT_2_CANCEL_CARD_MISMATCH = "2376-20260601-9991-1108";
+    private static final String APPROVE_POS_TRX_IT_2_API_DECLINED = "2376-20260601-9991-1101-01";
+    private static final String APPROVE_POS_TRX_IT_2_API_UNKNOWN = "2376-20260601-9991-1102-01";
+    private static final String APPROVE_POS_TRX_IT_2_INQ_UNKNOWN_TO_APPROVED = "2376-20260601-9991-1103-01";
+    private static final String APPROVE_POS_TRX_IT_2_CANCEL_SUCCESS = "2376-20260601-9991-1104-01";
+    private static final String APPROVE_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-1105-01";
+    private static final String APPROVE_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-1106-01";
+    private static final String APPROVE_POS_TRX_IT_2_BIN = "2376-20260601-9991-1107-01";
+    private static final String APPROVE_POS_TRX_IT_2_CANCEL_CARD_MISMATCH = "2376-20260601-9991-1108-01";
 
-    private static final String CANCEL_POS_TRX_IT_2_CANCEL_SUCCESS = "2376-20260601-9991-2101";
-    private static final String FIRST_CANCEL_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-2102";
-    private static final String SECOND_CANCEL_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-2103";
-    private static final String EXISTING_CANCEL_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-2104";
-    private static final String RETRY_CANCEL_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-2105";
-    private static final String CANCEL_POS_TRX_IT_2_CANCEL_CARD_MISMATCH = "2376-20260601-9991-2106";
+    private static final String CANCEL_POS_TRX_IT_2_CANCEL_SUCCESS = "2376-20260601-9991-2101-01";
+    private static final String FIRST_CANCEL_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-2102-01";
+    private static final String SECOND_CANCEL_POS_TRX_IT_2_CANCEL_DUPLICATE = "2376-20260601-9991-2103-01";
+    private static final String EXISTING_CANCEL_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-2104-01";
+    private static final String RETRY_CANCEL_POS_TRX_IT_2_CANCEL_CONFLICT = "2376-20260601-9991-2105-01";
+    private static final String CANCEL_POS_TRX_IT_2_CANCEL_CARD_MISMATCH = "2376-20260601-9991-2106-01";
 
     private static final List<String> APPROVE_POS_TRXS = List.of(
             APPROVE_POS_TRX_IT_2_API_DECLINED,

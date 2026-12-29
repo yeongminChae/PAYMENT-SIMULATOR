@@ -1,5 +1,9 @@
 package com.chaeyeongmin.van_sim.transaction.api.tcp.inquiry;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import com.chaeyeongmin.van_sim.transaction.api.tcp.support.PosTrxProtocolValidator;
 import com.chaeyeongmin.van_sim.transaction.domain.approval.VanApprovalStatus;
 import com.chaeyeongmin.van_sim.transaction.domain.reversal.VanReversalStatus;
 import com.chaeyeongmin.van_sim.protocol.inquiry.InquiryResultCode;
@@ -34,8 +38,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class InquiryTcpHandlerTest {
 
-    private static final String POS_TRX = "2301-20260808-9999-0001";
-    private static final String REVERSAL_POS_TRX = "2301-20260808-9999-0003";
+    private static final String POS_TRX = "2301-20260808-9999-0001-01";
+    private static final String REVERSAL_POS_TRX = "2301-20260808-9999-0003-01";
     private static final int ATTEMPT_SEQ = 1;
 
     @Mock
@@ -51,10 +55,24 @@ class InquiryTcpHandlerTest {
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .build();
         handler = new InquiryTcpHandler(
+                new PosTrxProtocolValidator(),
                 objectMapper,
                 new InquiryTcpMessageMapper(),
                 inquiryService
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(InquiryTargetType.class)
+    void 잘못된_거래번호는_원장_조회_전에_거부한다(InquiryTargetType type) {
+        InquiryRequestMessage request = new InquiryRequestMessage(
+                "1", "INQUIRY", "REQ-INVALID", type, "2301-20260808-9999-0001",
+                type == InquiryTargetType.APPROVAL ? 1 : null);
+
+        assertThatThrownBy(() -> handler.handle(objectMapper.writeValueAsBytes(request)))
+                .isInstanceOf(InquiryTcpMessageException.class)
+                .hasMessage("INQUIRY_TCP_REQUEST_INVALID");
+        org.mockito.Mockito.verifyNoInteractions(inquiryService);
     }
 
     @Test

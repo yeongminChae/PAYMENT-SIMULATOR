@@ -51,16 +51,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class PostgresCoreFlowIntegrationTest {
 
-    private static final String POS_TRX_STORE_CD = "2376";
-    private static final String POS_TRX_BIZ_DATE = "20260804";
-    private static final String POS_TRX_POS_NO = "7711";
-    private static final String POS_TRX_OTHER_POS_NO = "7712";
-
-    private static final String APPROVE_IDEMPOTENT_POS_TRX = "2376-20260804-9911-3101";
-    private static final String INQUIRY_POS_TRX = "2376-20260804-9911-3102";
-    private static final String CANCEL_ORIGINAL_POS_TRX = "2376-20260804-9911-3103";
-    private static final String FIRST_CANCEL_POS_TRX = "2376-20260804-9911-4101";
-    private static final String SECOND_CANCEL_POS_TRX = "2376-20260804-9911-4102";
+    private static final String APPROVE_IDEMPOTENT_POS_TRX = "2376-20260804-9911-3101-01";
+    private static final String INQUIRY_POS_TRX = "2376-20260804-9911-3102-01";
+    private static final String CANCEL_ORIGINAL_POS_TRX = "2376-20260804-9911-3103-01";
+    private static final String FIRST_CANCEL_POS_TRX = "2376-20260804-9911-4101-01";
+    private static final String SECOND_CANCEL_POS_TRX = "2376-20260804-9911-4102-01";
 
     // MockMvc는 실제 HTTP 포트를 열지 않고 Controller부터 Service, Repository, MyBatis까지 실행한다.
     // 따라서 네트워크 서버 관리 없이도 API 계약과 DB 반영 결과를 함께 검증할 수 있다.
@@ -87,40 +82,27 @@ class PostgresCoreFlowIntegrationTest {
         cleanupTestData();
     }
 
-    /**
-     * [시나리오]
-     * - Given: 비어 있는 PostgreSQL POS_TRX_SEQUENCE에 동일한 storeCd/bizDate/posNo 채번 키가 주어진다.
-     * - When : POS 거래번호 발급 API를 같은 키로 3회 호출하고, 다른 posNo로 1회 추가 호출한다.
-     * - Then : 동일 키 응답은 0001, 0002, 0003으로 증가하고 다른 posNo는 0001부터 시작한다.
-     * - And  : DB에는 복합키별 row가 1건만 남고, 저장된 최종 seq는 응답의 마지막 4자리와 일치한다.
-     * <p>
-     * [검증 의도]
-     * - PostgreSQL의 INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING 흐름이 실제 DB에서 동작하는지 확인한다.
-     * - UPSERT SQL이 PostgreSQL에서 컬럼 참조 모호성으로 깨지는 회귀를 잡는다.
-     */
     @Test
-    @DisplayName("PostgreSQL POS 거래번호 발급은 복합키별로 순번을 증가시킨다")
-    void issuePosTrx_shouldIncrementSequencePerStoreDateAndPosNo() throws Exception {
-        // 같은 점포/영업일/포스번호로 3회 요청해 INSERT 이후 ON CONFLICT UPDATE 경로를 모두 실행한다.
-        // 이 흐름은 PostgreSQL에서 컬럼 참조가 모호하면 즉시 SQL 오류로 실패한다.
-        JsonNode first = issuePosTrx(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_POS_NO);
-        JsonNode second = issuePosTrx(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_POS_NO);
-        JsonNode third = issuePosTrx(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_POS_NO);
+    void 거래번호_누락은_모든_입구에서_거래번호_오류로_응답한다() throws Exception {
+        assertInvalidPosTrx("approve", """
+                {"amount":1000,"card":{"pan":"4242424242424242","expiryYyMm":"2812"}}
+                """);
+        assertInvalidPosTrx("inquiry", """
+                {"attemptSeq":1}
+                """);
+        assertInvalidPosTrx("cancel", """
+                {"originalPosTrx":"2376-20260804-9911-3103-01","originalAttemptSeq":1,"cardNo":"4242424242424242"}
+                """);
+        assertInvalidPosTrx("cancel/inquiry", "{}");
+        assertInvalidPosTrx("reversal", """
+                {"originalPosTrx":"2376-20260804-9911-3103-01","originalAttemptSeq":1}
+                """);
+    }
 
-        // 다른 posNo는 별도 복합키이므로 seq가 1부터 시작해야 한다.
-        JsonNode otherPos = issuePosTrx(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_OTHER_POS_NO);
-
-        assertEquals("OK", first.path("result_code").asText());
-        assertEquals("2376-20260804-7711-0001", first.path("data").path("pos_trx").asText());
-        assertEquals("2376-20260804-7711-0002", second.path("data").path("pos_trx").asText());
-        assertEquals("2376-20260804-7711-0003", third.path("data").path("pos_trx").asText());
-        assertEquals("2376-20260804-7712-0001", otherPos.path("data").path("pos_trx").asText());
-
-        // 응답만 확인하면 DB unique/upsert 회귀를 놓칠 수 있으므로, 최종 seq와 row 수까지 확인한다.
-        assertEquals(3, posTrxSequence(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_POS_NO));
-        assertEquals(1, posTrxSequence(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_OTHER_POS_NO));
-        assertEquals(1, countPosTrxSequence(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_POS_NO));
-        assertEquals(1, countPosTrxSequence(POS_TRX_STORE_CD, POS_TRX_BIZ_DATE, POS_TRX_OTHER_POS_NO));
+    private void assertInvalidPosTrx(String operation, String body) throws Exception {
+        JsonNode response = postJson("/api/v1/payments/" + operation, body);
+        assertEquals("INVALID", response.path("result_code").asText());
+        assertEquals("INVALID_POS_TRX", response.path("message").asText());
     }
 
     /**
@@ -232,20 +214,6 @@ class PostgresCoreFlowIntegrationTest {
         assertEquals(1, countCancelReusedByOriginalEvents(CANCEL_ORIGINAL_POS_TRX, attemptSeq));
     }
 
-    // POS 거래번호 발급 API를 호출한다. 응답의 pos_trx는 storeCd-bizDate-posNo-seq 형식이다.
-    private JsonNode issuePosTrx(String storeCd, String bizDate, String posNo) throws Exception {
-        return postJson(
-                "/api/v1/pos-trx/issue",
-                """
-                        {
-                          "storeCd": "%s",
-                          "bizDate": "%s",
-                          "posNo": "%s"
-                        }
-                        """.formatted(storeCd, bizDate, posNo)
-        );
-    }
-
     // 정상 승인 카드번호로 approve API를 호출한다. 현재 VAN 시뮬레이터 규칙상 last4=4242는 APPROVED가 된다.
     private JsonNode approve(String posTrx) throws Exception {
         return postJson(
@@ -307,39 +275,6 @@ class PostgresCoreFlowIntegrationTest {
                 .getContentAsString();
 
         return objectMapper.readTree(responseBody);
-    }
-
-    // POS_TRX_SEQUENCE의 현재 seq를 읽어 응답의 마지막 4자리와 DB 상태가 일치하는지 확인한다.
-    private int posTrxSequence(String storeCd, String bizDate, String posNo) {
-        return Objects.requireNonNull(jdbcTemplate.queryForObject(
-                """
-                        SELECT SEQ
-                        FROM POS_TRX_SEQUENCE
-                        WHERE STORE_CD = ?
-                          AND BIZ_DATE = ?
-                          AND POS_NO = ?
-                        """,
-                Integer.class,
-                storeCd,
-                bizDate,
-                posNo
-        ));
-    }
-
-    // 복합키 unique 제약이 정상 동작하면 같은 storeCd/bizDate/posNo 조합은 항상 1 row만 존재한다.
-    private int countPosTrxSequence(String storeCd, String bizDate, String posNo) {
-        return count(
-                """
-                        SELECT COUNT(*)
-                        FROM POS_TRX_SEQUENCE
-                        WHERE STORE_CD = ?
-                          AND BIZ_DATE = ?
-                          AND POS_NO = ?
-                        """,
-                storeCd,
-                bizDate,
-                posNo
-        );
     }
 
     // PAYMENT_ATTEMPT row 수로 approve/inquiry가 불필요한 결제 row를 만들지 않았는지 검증한다.
@@ -489,18 +424,6 @@ class PostgresCoreFlowIntegrationTest {
                 APPROVE_IDEMPOTENT_POS_TRX,
                 INQUIRY_POS_TRX,
                 CANCEL_ORIGINAL_POS_TRX
-        );
-        jdbcTemplate.update(
-                """
-                        DELETE FROM POS_TRX_SEQUENCE
-                        WHERE STORE_CD = ?
-                          AND BIZ_DATE = ?
-                          AND POS_NO IN (?, ?)
-                        """,
-                POS_TRX_STORE_CD,
-                POS_TRX_BIZ_DATE,
-                POS_TRX_POS_NO,
-                POS_TRX_OTHER_POS_NO
         );
     }
 }

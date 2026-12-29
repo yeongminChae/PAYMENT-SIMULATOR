@@ -75,7 +75,7 @@ class VanTcpServerIntegrationTest {
                 "1",
                 "APPROVAL",
                 "REQ-TCP-001",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000,
                 "1234567812345678",
@@ -118,7 +118,7 @@ class VanTcpServerIntegrationTest {
                 "1",
                 "APPROVAL",
                 "REQ-TCP-001",
-                "2301-20260808-9999-0002",
+                "2301-20260808-9999-0002-01",
                 1,
                 10_000,
                 "1234567812345678",
@@ -309,7 +309,7 @@ class VanTcpServerIntegrationTest {
                 // 원승인을 VAN 내부에서 식별하는 거래번호. Cancel 요청의 originalVanTrxId와 같아야 한다.
                 .vanTrxId(vanTrxNo)
                 // 원승인의 POS 거래번호. validCancelRequest().originalPosTrx와 같은 값이다.
-                .posTrx("2301-20260808-9999-0001")
+                .posTrx("2301-20260808-9999-0001-01")
                 // 원승인의 승인 시도 순번. validCancelRequest().originalAttemptSeq와 같은 값이다.
                 .attemptSeq(1)
                 // 현재 Cancel은 전액취소만 검증하므로 요청 amount와 원승인 amount가 같아야 한다.
@@ -345,9 +345,9 @@ class VanTcpServerIntegrationTest {
                 // TCP 요청/응답 correlation ID. 응답에서 그대로 echo되어야 한다.
                 "REQ-CANCEL-TCP-001",
                 // 이번 취소 요청의 POS 거래번호. 저장될 van_cancel.cancel_pos_trx가 된다.
-                "2301-20260808-9999-0002",
+                "2301-20260808-9999-0002-01",
                 // 취소 대상 원승인 POS 거래번호. approvedOriginalApproval().posTrx와 같아야 한다.
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 // 취소 대상 원승인 attemptSeq. approvedOriginalApproval().attemptSeq와 같아야 한다.
                 1,
                 // 취소 대상 원승인 VAN 거래번호. approvedOriginalApproval("VAN-APPROVAL-CANCEL-001", ...)와 같아야 한다.

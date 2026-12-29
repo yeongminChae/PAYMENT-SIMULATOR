@@ -38,7 +38,7 @@ class VanApprovalRepositoryTest {
         // when
         VanApproval savedApproval = repository.saveAndFlush(approval);
         Optional<VanApproval> findApproval = repository.findByPosTrxAndAttemptSeq(
-                "2301-20260808-9999-0001", 1
+                "2301-20260808-9999-0001-01", 1
         );
 
         // then
@@ -63,7 +63,7 @@ class VanApprovalRepositoryTest {
         // when
         VanApproval savedApproval = repository.saveAndFlush(decline);
         Optional<VanApproval> findApproval = repository.findByPosTrxAndAttemptSeq(
-                "2301-20260808-9999-0002", 1
+                "2301-20260808-9999-0002-01", 1
         );
 
         // then
@@ -88,7 +88,7 @@ class VanApprovalRepositoryTest {
         // when
         VanApproval savedApproval = repository.saveAndFlush(unknown);
         Optional<VanApproval> findApproval = repository.findByPosTrxAndAttemptSeq(
-                "2301-20260808-9999-0003", 1
+                "2301-20260808-9999-0003-01", 1
         );
 
         // then
@@ -105,7 +105,7 @@ class VanApprovalRepositoryTest {
         // given
         VanApproval first = approval(
                 "VAN-TRX-0400",
-                "2301-20260808-9999-0004",
+                "2301-20260808-9999-0004-01",
                 1,
                 10000,
                 VanApprovalStatus.APPROVED,
@@ -118,7 +118,7 @@ class VanApprovalRepositoryTest {
         // when & then
         VanApproval second = approval(
                 "VAN-TRX-0401",
-                "2301-20260808-9999-0004",
+                "2301-20260808-9999-0004-01",
                 1,
                 10000,
                 VanApprovalStatus.APPROVED,
@@ -141,7 +141,7 @@ class VanApprovalRepositoryTest {
         // given
         VanApproval first = approval(
                 "VAN-TRX-0005",
-                "2301-20260808-9999-5000",
+                "2301-20260808-9999-5000-01",
                 1,
                 10000,
                 VanApprovalStatus.APPROVED,
@@ -154,7 +154,7 @@ class VanApprovalRepositoryTest {
         // when & then
         VanApproval second = approval(
                 "VAN-TRX-0005",
-                "2301-20260808-9999-5001",
+                "2301-20260808-9999-5001-01",
                 2,
                 10000,
                 VanApprovalStatus.APPROVED,
@@ -321,7 +321,7 @@ class VanApprovalRepositoryTest {
     ) {
         return approval(
                 "VAN-TRX-" + suffix,
-                "2301-20260808-9999-" + suffix,
+                "2301-20260808-9999-" + suffix + "-01",
                 attemptSeq,
                 amount,
                 approvalStatus,

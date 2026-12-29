@@ -57,7 +57,7 @@ class TcpCancelOperationTest {
     @Test
     void 기존_취소요청을_TCP_CANCEL_전문으로_변환하고_CANCELLED_응답을_업무응답으로_변환한다() throws Exception {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0201");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0201-01");
         VanCancelTcpResponse tcpResponse = cancelTcpResponse(
                 request,
                 VanCancelTcpStatus.CANCELLED,
@@ -103,7 +103,7 @@ class TcpCancelOperationTest {
     @Test
     void TCP_ORIGINAL_MISMATCH_취소응답을_CANCEL_DECLINED_업무응답으로_변환한다() throws Exception {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0202");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0202-01");
         VanCancelTcpResponse tcpResponse = cancelTcpResponse(
                 request,
                 VanCancelTcpStatus.CANCEL_DECLINED,
@@ -133,7 +133,7 @@ class TcpCancelOperationTest {
     @Test
     void TCP_CANCEL_응답의_correlation이_다르면_예외를_던진다() throws Exception {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0203");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0203-01");
         VanCancelTcpResponse mismatchedResponse = new VanCancelTcpResponse(
                 "1",
                 "CANCEL_RESPONSE",
@@ -159,7 +159,7 @@ class TcpCancelOperationTest {
     @Test
     void TCP_CANCEL_응답의_상태_조합이_모순이면_예외를_던진다() throws Exception {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0204");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0204-01");
         VanCancelTcpResponse invalidResponse = cancelTcpResponse(
                 request,
                 VanCancelTcpStatus.CANCELLED,
@@ -180,7 +180,7 @@ class TcpCancelOperationTest {
     @Test
     void TCP_CANCEL_응답_timeout이면_timeout으로_변환한다() {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0205");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0205-01");
 
         when(vanTcpClient.send(any(byte[].class)))
                 .thenThrow(new VanTcpResponseTimeoutException(
@@ -196,7 +196,7 @@ class TcpCancelOperationTest {
     @Test
     void TCP_CANCEL_request_not_sent이면_request_not_sent로_변환한다() {
         // given
-        VanCancelRequest request = cancelRequest("2301-20260808-9999-0206");
+        VanCancelRequest request = cancelRequest("2301-20260808-9999-0206-01");
 
         when(vanTcpClient.send(any(byte[].class)))
                 .thenThrow(new VanTcpRequestNotSentException(new RuntimeException("connect failed")));
@@ -209,7 +209,7 @@ class TcpCancelOperationTest {
 
     @Test
     void cancel이_이미_reversal된_원승인이라는_TCP응답을_정상_변환한다() throws Exception {
-        VanCancelRequest request = cancelRequest("2301-20260907-9999-0204");
+        VanCancelRequest request = cancelRequest("2301-20260907-9999-0204-01");
         VanCancelTcpResponse tcpResponse  = cancelTcpResponse(
                 request,
                 VanCancelTcpStatus.CANCEL_DECLINED,
@@ -231,7 +231,7 @@ class TcpCancelOperationTest {
     private VanCancelRequest cancelRequest(String cancelPosTrx) {
         return VanCancelRequest.builder()
                 .posTrx(cancelPosTrx)
-                .originalPosTrx("2301-20260808-9999-0101")
+                .originalPosTrx("2301-20260808-9999-0101-01")
                 .originalAttemptSeq(1)
                 .amount(10_000)
                 .approvalNo("APPROVAL-CANCEL-001")

@@ -32,8 +32,8 @@ class CancelRequestTest {
 
     private CancelRequest request(String cardNo) {
         return new CancelRequest(
-                "2376-20260519-9991-2001",
-                "2376-20260519-9991-1001",
+                "2376-20260519-9991-2001-01",
+                "2376-20260519-9991-1001-01",
                 1,
                 cardNo
         );

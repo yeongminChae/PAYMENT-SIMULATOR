@@ -33,7 +33,7 @@ class ApprovalInquiryTxServiceTest {
     private PaymentInquiryRepository paymentInquiryRepository;
     private PaymentAttemptRepository paymentAttemptRepository;
 
-    private final String posTrx = "2376-20260215-9991-0201";
+    private final String posTrx = "2376-20260215-9991-0201-01";
     private final int attemptSeq = 1;
     private final CardSummary fallbackCardSummary = new CardSummary("40000000", "0000", "VISA");
 

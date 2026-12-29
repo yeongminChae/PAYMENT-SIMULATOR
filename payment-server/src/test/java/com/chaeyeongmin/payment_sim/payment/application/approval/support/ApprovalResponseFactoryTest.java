@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ApprovalResponseFactoryTest {
 
-    private static final String POS_TRX = "2376-20260930-9991-0001";
+    private static final String POS_TRX = "2376-20260930-9991-0001-01";
     private static final int ATTEMPT_SEQ = 1;
     private static final String APPROVAL_NO = "APPROVAL-0001";
     private static final String DECLINE_CODE = "DO_NOT_HONOR";

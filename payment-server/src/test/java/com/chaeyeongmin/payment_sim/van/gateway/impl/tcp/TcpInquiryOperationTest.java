@@ -56,7 +56,7 @@ class TcpInquiryOperationTest {
     @Test
     void 기존_조회요청을_TCP_조회전문으로_변환하고_APPROVED_응답을_업무응답으로_변환한다() throws Exception {
         // given
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0101", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0101-01", 1);
         LocalDateTime respondedAt = LocalDateTime.of(2026, 8, 24, 11, 30);
         VanInquiryTcpResponse tcpResponse = inquiryTcpResponse(
                 request,
@@ -82,7 +82,7 @@ class TcpInquiryOperationTest {
 
         assertThat(tcpRequest.protocolVersion()).isEqualTo("1");
         assertThat(tcpRequest.messageType()).isEqualTo("INQUIRY");
-        assertThat(tcpRequest.requestId()).isEqualTo("INQUIRY-APPROVAL-2301-20260808-9999-0101-1");
+        assertThat(tcpRequest.requestId()).isEqualTo("INQUIRY-APPROVAL-2301-20260808-9999-0101-01-1");
         assertThat(tcpRequest.targetType()).isEqualTo(VanInquiryTargetType.APPROVAL);
         assertThat(tcpRequest.targetTrxNo()).isEqualTo(request.targetTrxNo());
         assertThat(tcpRequest.targetAttemptSeq()).isEqualTo(request.targetAttemptSeq());
@@ -102,7 +102,7 @@ class TcpInquiryOperationTest {
     @Test
     void TCP_DECLINED_조회응답을_DECLINED_업무응답으로_변환한다() throws Exception {
         // given
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0102", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0102-01", 1);
         VanInquiryTcpResponse tcpResponse = inquiryTcpResponse(
                 request,
                 VanInquiryStatus.DECLINED,
@@ -129,7 +129,7 @@ class TcpInquiryOperationTest {
     @Test
     void TCP_UNKNOWN_조회응답을_UNKNOWN_업무응답으로_변환하고_TIMEOUT_declineCode를_반환한다() throws Exception {
         // given
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0103", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0103-01", 1);
         VanInquiryTcpResponse tcpResponse = inquiryTcpResponse(
                 request,
                 VanInquiryStatus.UNKNOWN,
@@ -155,7 +155,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_APPROVAL_NOT_FOUND_조회응답을_NOT_FOUND_업무응답으로_변환한다() throws Exception {
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0106", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0106-01", 1);
         VanInquiryTcpResponse tcpResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -187,7 +187,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_CANCEL_CANCELLED_조회응답은_역직렬화와_검증을_통과한다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0107");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0107-01");
         VanInquiryTcpResponse tcpResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -219,7 +219,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_CANCEL_ALREADY_REVERSED_조회응답의_declineCode를_보존한다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260928-9999-0101");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260928-9999-0101-01");
         VanInquiryTcpResponse tcpResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -249,7 +249,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_CANCEL_ORIGINAL_NOT_APPROVED_조회응답의_declineCode를_보존한다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260928-9999-0102");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260928-9999-0102-01");
         VanInquiryTcpResponse tcpResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -280,11 +280,11 @@ class TcpInquiryOperationTest {
     @Test
     void TCP_조회응답의_correlation이_다르면_예외를_던진다() throws Exception {
         // given
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0104", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0104-01", 1);
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
-                "INQUIRY-2301-20260808-9999-0104-1",
+                "INQUIRY-2301-20260808-9999-0104-01-1",
                 VanInquiryTargetType.APPROVAL,
                 request.targetTrxNo(),
                 2,
@@ -308,7 +308,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_CANCEL_조회응답이_UNKNOWN_status이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0108");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0108-01");
         VanInquiryTcpResponse invalidResponse = inquiryTcpResponse(
                 request,
                 VanInquiryStatus.UNKNOWN,
@@ -327,7 +327,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_APPROVAL_조회응답이_CANCELLED_status이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0109", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0109-01", 1);
         VanInquiryTcpResponse invalidResponse = inquiryTcpResponse(
                 request,
                 VanInquiryStatus.CANCELLED,
@@ -346,7 +346,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_조회응답의_targetType_correlation이_다르면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0110", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0110-01", 1);
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -372,7 +372,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_조회응답의_targetTrxNo_correlation이_다르면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0111", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0111-01", 1);
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -398,7 +398,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_조회응답의_nullable_targetAttemptSeq_correlation이_다르면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0112");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260808-9999-0112-01");
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1",
                 "INQUIRY_RESPONSE",
@@ -424,7 +424,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_REVERSED_조회응답을_업무응답으로_변환한다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0401");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0401-01");
         VanInquiryTcpResponse tcpResponse = reversalInquiryTcpResponse(
                 request,
                 VanInquiryResultCode.SUCCESS,
@@ -450,7 +450,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_DECLINED_조회응답의_VAN_decline_code_의미를_보존한다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0402");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0402-01");
         VanInquiryTcpResponse tcpResponse = reversalInquiryTcpResponse(
                 request,
                 VanInquiryResultCode.SUCCESS,
@@ -471,7 +471,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_NOT_FOUND_조회응답을_빈_결과로_반환한다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0403");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0403-01");
         VanInquiryTcpResponse tcpResponse = reversalInquiryTcpResponse(
                 request,
                 VanInquiryResultCode.NOT_FOUND,
@@ -496,7 +496,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_조회응답의_targetType이_다르면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0404");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0404-01");
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1", "INQUIRY_RESPONSE", inquiryRequestId(request), VanInquiryTargetType.CANCEL,
                 request.targetTrxNo(), null, VanInquiryResultCode.SUCCESS, "VAN-REVERSAL-INQ-004",
@@ -509,7 +509,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_조회응답의_targetTrxNo가_다르면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0405");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0405-01");
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1", "INQUIRY_RESPONSE", inquiryRequestId(request), VanInquiryTargetType.REVERSAL,
                 "2301-20260915-9999-DIFF", null, VanInquiryResultCode.SUCCESS, "VAN-REVERSAL-INQ-005",
@@ -522,7 +522,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_조회응답의_targetAttemptSeq가_non_null이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0406");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0406-01");
         VanInquiryTcpResponse mismatchedResponse = new VanInquiryTcpResponse(
                 "1", "INQUIRY_RESPONSE", inquiryRequestId(request), VanInquiryTargetType.REVERSAL,
                 request.targetTrxNo(), 1, VanInquiryResultCode.SUCCESS, "VAN-REVERSAL-INQ-006",
@@ -535,7 +535,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_조회응답이_APPROVED_status이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0407");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0407-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.APPROVED,
                 "VAN-REVERSAL-INQ-007", null, null
@@ -546,7 +546,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_조회응답이_CANCELLED_status이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0408");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0408-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.CANCELLED,
                 "VAN-REVERSAL-INQ-008", null, null
@@ -557,7 +557,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSED_조회응답의_reversalApprovalNo가_null이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0409");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0409-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSED,
                 "VAN-REVERSAL-INQ-009", null, null
@@ -568,7 +568,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSED_조회응답의_reversalApprovalNo가_blank이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0410");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0410-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSED,
                 "VAN-REVERSAL-INQ-010", " ", null
@@ -579,7 +579,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSED_조회응답에_declineCode가_있으면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0411");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0411-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSED,
                 "VAN-REVERSAL-INQ-011", "REVERSAL-APPROVAL-INQ-011", "ORIGINAL_NOT_REVERSIBLE"
@@ -590,7 +590,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_DECLINED_조회응답에_reversalApprovalNo가_있으면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0412");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0412-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSAL_DECLINED,
                 "VAN-REVERSAL-INQ-012", "REVERSAL-APPROVAL-INQ-012", "ORIGINAL_NOT_REVERSIBLE"
@@ -601,7 +601,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_DECLINED_조회응답의_declineCode가_null이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0413");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0413-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSAL_DECLINED,
                 "VAN-REVERSAL-INQ-013", null, null
@@ -612,7 +612,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_REVERSAL_DECLINED_조회응답의_declineCode가_blank이면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0414");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0414-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.SUCCESS, VanInquiryStatus.REVERSAL_DECLINED,
                 "VAN-REVERSAL-INQ-014", null, " "
@@ -623,7 +623,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_NOT_FOUND_조회응답에_reversalApprovalNo가_있으면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0415");
+        VanInquiryRequest request = reversalInquiryRequest("2301-20260915-9999-0415-01");
         VanInquiryTcpResponse invalidResponse = reversalInquiryTcpResponse(
                 request, VanInquiryResultCode.NOT_FOUND, null,
                 null, "REVERSAL-APPROVAL-INQ-015", null
@@ -634,7 +634,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_APPROVAL_조회응답에_reversalApprovalNo가_있으면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = inquiryRequest("2301-20260915-9999-0416", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260915-9999-0416-01", 1);
         VanInquiryTcpResponse invalidResponse = new VanInquiryTcpResponse(
                 "1", "INQUIRY_RESPONSE", inquiryRequestId(request), VanInquiryTargetType.APPROVAL,
                 request.targetTrxNo(), request.targetAttemptSeq(), VanInquiryResultCode.SUCCESS,
@@ -647,7 +647,7 @@ class TcpInquiryOperationTest {
 
     @Test
     void TCP_CANCEL_조회응답에_reversalApprovalNo가_있으면_예외를_던진다() throws Exception {
-        VanInquiryRequest request = cancelInquiryRequest("2301-20260915-9999-0417");
+        VanInquiryRequest request = cancelInquiryRequest("2301-20260915-9999-0417-01");
         VanInquiryTcpResponse invalidResponse = new VanInquiryTcpResponse(
                 "1", "INQUIRY_RESPONSE", inquiryRequestId(request), VanInquiryTargetType.CANCEL,
                 request.targetTrxNo(), null, VanInquiryResultCode.SUCCESS, "VAN-CANCEL-INQ-017",
@@ -661,7 +661,7 @@ class TcpInquiryOperationTest {
     @Test
     void TCP_조회응답_timeout이면_timeout으로_변환한다() {
         // given
-        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0105", 1);
+        VanInquiryRequest request = inquiryRequest("2301-20260808-9999-0105-01", 1);
 
         when(vanTcpClient.send(any(byte[].class)))
                 .thenThrow(new VanTcpResponseTimeoutException(

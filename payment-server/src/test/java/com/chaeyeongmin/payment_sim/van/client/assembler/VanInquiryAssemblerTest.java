@@ -14,14 +14,14 @@ class VanInquiryAssemblerTest {
     @Test
     void 승인_조회_요청은_APPROVAL_target_계약으로_생성한다() {
         VanInquiryRequest request = assembler.getVanInquiryRequest(
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 "4242",
                 "VAN-APPROVAL-001"
         );
 
         assertThat(request.targetType()).isEqualTo(VanInquiryTargetType.APPROVAL);
-        assertThat(request.targetTrxNo()).isEqualTo("2301-20260808-9999-0001");
+        assertThat(request.targetTrxNo()).isEqualTo("2301-20260808-9999-0001-01");
         assertThat(request.targetAttemptSeq()).isEqualTo(1);
         assertThat(request.vanTrxId()).isEqualTo("VAN-APPROVAL-001");
         assertThat(request.cardLast4()).isEqualTo("4242");
@@ -30,11 +30,11 @@ class VanInquiryAssemblerTest {
     @Test
     void 취소_조회_요청은_CANCEL_target_계약으로_생성하고_승인_전용값은_비운다() {
         VanInquiryRequest request = assembler.getCancelInquiryRequest(
-                "2301-20260808-9999-0002"
+                "2301-20260808-9999-0002-01"
         );
 
         assertThat(request.targetType()).isEqualTo(VanInquiryTargetType.CANCEL);
-        assertThat(request.targetTrxNo()).isEqualTo("2301-20260808-9999-0002");
+        assertThat(request.targetTrxNo()).isEqualTo("2301-20260808-9999-0002-01");
         assertThat(request.targetAttemptSeq()).isNull();
         assertThat(request.vanTrxId()).isNull();
         assertThat(request.cardLast4()).isNull();

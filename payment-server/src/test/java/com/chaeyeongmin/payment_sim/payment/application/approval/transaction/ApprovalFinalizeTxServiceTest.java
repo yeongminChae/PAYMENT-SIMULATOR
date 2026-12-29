@@ -46,7 +46,7 @@ class ApprovalFinalizeTxServiceTest {
 
     @Test
     void VAN_승인_응답_update_성공이면_DB_updated_row_기준_APPROVED를_응답한다() {
-        String trx = "2376-20260827-9991-0001";
+        String trx = "2376-20260827-9991-0001-01";
         int attemptSeq = 1;
         ApprovalPrepareResult prepared = prepared(trx, attemptSeq);
         VanApproveResponse vanResponse = vanApprovedResponse(trx, attemptSeq);
@@ -76,7 +76,7 @@ class ApprovalFinalizeTxServiceTest {
 
     @Test
     void VAN_응답_update_miss후_DB가_이미_final이면_DB_상태를_정본으로_응답한다() {
-        String trx = "2376-20260827-9991-0002";
+        String trx = "2376-20260827-9991-0002-01";
         int attemptSeq = 1;
         ApprovalPrepareResult prepared = prepared(trx, attemptSeq);
 
@@ -102,7 +102,7 @@ class ApprovalFinalizeTxServiceTest {
 
     @Test
     void VAN_응답_update_miss후_DB가_PROCESSING이면_retryLater를_응답한다() {
-        String trx = "2376-20260827-9991-0003";
+        String trx = "2376-20260827-9991-0003-01";
         int attemptSeq = 1;
         ApprovalPrepareResult prepared = prepared(trx, attemptSeq);
 
@@ -122,7 +122,7 @@ class ApprovalFinalizeTxServiceTest {
 
     @Test
     void VAN_응답_update_miss후_attempt가_없으면_UNKNOWN_AFTER_UPDATE_MISS를_응답하고_이벤트를_기록한다() {
-        String trx = "2376-20260827-9991-0004";
+        String trx = "2376-20260827-9991-0004-01";
         int attemptSeq = 1;
         ApprovalPrepareResult prepared = prepared(trx, attemptSeq);
 
@@ -145,7 +145,7 @@ class ApprovalFinalizeTxServiceTest {
 
     @Test
     void VAN_응답_timeout이면_PROCESSING_attempt를_UNKNOWN_TIMEOUT으로_확정한다() {
-        String trx = "2376-20260827-9991-0005";
+        String trx = "2376-20260827-9991-0005-01";
         int attemptSeq = 1;
         ApprovalPrepareResult prepared = prepared(trx, attemptSeq);
         PaymentAttemptUpdatedRow updatedRow = updatedRow(

@@ -37,7 +37,7 @@ class PaymentApprovalServiceImplValidateTest {
         validator = new ApproveRequestValidator(cardPolicy);
 
         baseReq = new ApproveRequest(
-                "2376-20260118-9991-0023",
+                "2376-20260118-9991-0023-01",
                 10000,
                 new CardInput("4111111111111111", "2812") // 정상 Luhn 예시
         );

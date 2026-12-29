@@ -18,9 +18,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InquiryTcpMessageMapperTest {
 
-    private static final String APPROVAL_TRX_NO = "2301-20260808-9999-0001";
-    private static final String CANCEL_TRX_NO = "2301-20260808-9999-0002";
-    private static final String REVERSAL_TRX_NO = "2301-20260808-9999-0003";
+    private static final String APPROVAL_TRX_NO = "2301-20260808-9999-0001-01";
+    private static final String CANCEL_TRX_NO = "2301-20260808-9999-0002-01";
+    private static final String REVERSAL_TRX_NO = "2301-20260808-9999-0003-01";
     private static final int ATTEMPT_SEQ = 1;
     private static final LocalDateTime PROCESSED_AT =
             LocalDateTime.of(2026, 9, 3, 10, 0);

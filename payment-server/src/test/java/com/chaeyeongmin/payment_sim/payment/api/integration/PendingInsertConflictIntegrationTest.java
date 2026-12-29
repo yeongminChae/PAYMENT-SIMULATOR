@@ -86,40 +86,40 @@ class PendingInsertConflictIntegrationTest {
     @Test
     void 취소_PENDING_insert가_unique_충돌해도_정상_재취소와_같은_응답을_준다() throws Exception {
         // 기준: 정상 경로 (두 번째 취소가 C4에서 기존 row를 찾음)
-        int seqA = approve("2376-20260601-9978-1001", "4242424242424242");
-        JsonNode firstA = cancel("2376-20260601-9978-2001", "2376-20260601-9978-1001", seqA);
-        JsonNode normalSecond = cancel("2376-20260601-9978-2002", "2376-20260601-9978-1001", seqA);
+        int seqA = approve("2376-20260601-9978-1001-01", "4242424242424242");
+        JsonNode firstA = cancel("2376-20260601-9978-2001-01", "2376-20260601-9978-1001-01", seqA);
+        JsonNode normalSecond = cancel("2376-20260601-9978-2002-01", "2376-20260601-9978-1001-01", seqA);
 
         // 충돌 경로: 두 번째 취소가 C4를 비켜 가 insert에서 unique 충돌
-        int seqB = approve("2376-20260601-9978-1002", "4242424242424242");
-        JsonNode firstB = cancel("2376-20260601-9978-2003", "2376-20260601-9978-1002", seqB);
+        int seqB = approve("2376-20260601-9978-1002-01", "4242424242424242");
+        JsonNode firstB = cancel("2376-20260601-9978-2003-01", "2376-20260601-9978-1002-01", seqB);
         forceCancelPrecheckMiss();
-        JsonNode conflictSecond = cancel("2376-20260601-9978-2004", "2376-20260601-9978-1002", seqB);
+        JsonNode conflictSecond = cancel("2376-20260601-9978-2004-01", "2376-20260601-9978-1002-01", seqB);
 
         assertThat(conflictSecond.path("result_code").asText()).isEqualTo(normalSecond.path("result_code").asText());
         assertThat(conflictSecond.path("data").path("cancelStatus").asText())
                 .isEqualTo(normalSecond.path("data").path("cancelStatus").asText());
         assertThat(conflictSecond.path("data").path("cancelApprovalNo").asText())
                 .isEqualTo(firstB.path("data").path("cancelApprovalNo").asText());
-        assertThat(count("PAYMENT_CANCEL", "2376-20260601-9978-1002")).isEqualTo(1);
+        assertThat(count("PAYMENT_CANCEL", "2376-20260601-9978-1002-01")).isEqualTo(1);
         assertThat(firstA.path("data").path("cancelStatus").asText()).isEqualTo("CANCELLED");
     }
 
     @Test
     void 망취소_PENDING_insert가_unique_충돌해도_정상_재요청과_같은_응답을_준다() throws Exception {
-        int seqA = approve("2376-20260601-9978-1011", "4111111100087777");
-        JsonNode firstA = reversal("2376-20260601-9978-3001", "2376-20260601-9978-1011", seqA);
-        JsonNode normalSecond = reversal("2376-20260601-9978-3002", "2376-20260601-9978-1011", seqA);
+        int seqA = approve("2376-20260601-9978-1011-01", "4111111100087777");
+        JsonNode firstA = reversal("2376-20260601-9978-3001-01", "2376-20260601-9978-1011-01", seqA);
+        JsonNode normalSecond = reversal("2376-20260601-9978-3002-01", "2376-20260601-9978-1011-01", seqA);
 
-        int seqB = approve("2376-20260601-9978-1012", "4111111100087777");
-        reversal("2376-20260601-9978-3003", "2376-20260601-9978-1012", seqB);
+        int seqB = approve("2376-20260601-9978-1012-01", "4111111100087777");
+        reversal("2376-20260601-9978-3003-01", "2376-20260601-9978-1012-01", seqB);
         forceReversalPrecheckMiss();
-        JsonNode conflictSecond = reversal("2376-20260601-9978-3004", "2376-20260601-9978-1012", seqB);
+        JsonNode conflictSecond = reversal("2376-20260601-9978-3004-01", "2376-20260601-9978-1012-01", seqB);
 
         assertThat(conflictSecond.path("result_code").asText()).isEqualTo(normalSecond.path("result_code").asText());
         assertThat(conflictSecond.path("data").path("reversalStatus").asText())
                 .isEqualTo(normalSecond.path("data").path("reversalStatus").asText());
-        assertThat(count("PAYMENT_REVERSAL", "2376-20260601-9978-1012")).isEqualTo(1);
+        assertThat(count("PAYMENT_REVERSAL", "2376-20260601-9978-1012-01")).isEqualTo(1);
         assertThat(firstA.path("result_code").asText()).isNotBlank();
     }
 

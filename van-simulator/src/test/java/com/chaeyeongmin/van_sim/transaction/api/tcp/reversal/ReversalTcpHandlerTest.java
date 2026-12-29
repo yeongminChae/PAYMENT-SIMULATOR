@@ -120,19 +120,19 @@ class ReversalTcpHandlerTest {
 
     private static Stream<Arguments> invalidRequiredFields() {
         return Stream.of(
-                Arguments.of("invalid protocolVersion", requestWith("2", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("invalid messageType", requestWith("1", "CANCEL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("blank requestId", requestWith("1", "REVERSAL", "  ", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("blank reversalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "  ", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("invalid reversalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-1", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("invalid reversalPosTrx date", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260230-9999-0002", "2301-20260808-9999-0001", 1, 10_000)),
-                Arguments.of("blank originalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "  ", 1, 10_000)),
-                Arguments.of("invalid originalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-1", 1, 10_000)),
-                Arguments.of("invalid originalPosTrx date", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260230-9999-0001", 1, 10_000)),
-                Arguments.of("zero originalAttemptSeq", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 0, 10_000)),
-                Arguments.of("negative originalAttemptSeq", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", -1, 10_000)),
-                Arguments.of("zero amount", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, 0)),
-                Arguments.of("negative amount", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002", "2301-20260808-9999-0001", 1, -1))
+                Arguments.of("invalid protocolVersion", requestWith("2", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("invalid messageType", requestWith("1", "CANCEL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("blank requestId", requestWith("1", "REVERSAL", "  ", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("blank reversalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "  ", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("invalid reversalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-1", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("invalid reversalPosTrx date", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260230-9999-0002-01", "2301-20260808-9999-0001-01", 1, 10_000)),
+                Arguments.of("blank originalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "  ", 1, 10_000)),
+                Arguments.of("invalid originalPosTrx", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-1", 1, 10_000)),
+                Arguments.of("invalid originalPosTrx date", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260230-9999-0001-01", 1, 10_000)),
+                Arguments.of("zero originalAttemptSeq", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 0, 10_000)),
+                Arguments.of("negative originalAttemptSeq", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", -1, 10_000)),
+                Arguments.of("zero amount", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, 0)),
+                Arguments.of("negative amount", requestWith("1", "REVERSAL", "REQ-REVERSAL-001", "2301-20260808-9999-0002-01", "2301-20260808-9999-0001-01", 1, -1))
         );
     }
 
@@ -141,8 +141,8 @@ class ReversalTcpHandlerTest {
                 "1",
                 "REVERSAL",
                 "REQ-REVERSAL-001",
-                "2301-20260808-9999-0002",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0002-01",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000
         );

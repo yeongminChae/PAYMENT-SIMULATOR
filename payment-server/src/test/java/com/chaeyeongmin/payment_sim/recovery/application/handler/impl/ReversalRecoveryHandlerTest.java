@@ -40,8 +40,8 @@ import static org.mockito.Mockito.when;
 
 class ReversalRecoveryHandlerTest {
 
-    private static final String REVERSAL_POS_TRX = "2376-20260915-9991-3001";
-    private static final String ORIGINAL_POS_TRX = "2376-20260915-9991-1001";
+    private static final String REVERSAL_POS_TRX = "2376-20260915-9991-3001-01";
+    private static final String ORIGINAL_POS_TRX = "2376-20260915-9991-1001-01";
     private static final int ORIGINAL_ATTEMPT_SEQ = 1;
     private static final String VAN_REVERSAL_TRX_ID = "VAN-REVERSAL-RECOVERY-0001";
     private static final String REVERSAL_APPROVAL_NO = "REVERSAL-APPROVAL-0001";

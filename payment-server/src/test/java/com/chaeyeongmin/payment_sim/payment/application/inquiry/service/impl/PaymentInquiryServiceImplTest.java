@@ -80,7 +80,7 @@ class PaymentInquiryServiceImplTest {
                 transactionService
         );
 
-        baseReq = new InquiryRequest("2376-20260215-9991-0201", 1);
+        baseReq = new InquiryRequest("2376-20260215-9991-0201-01", 1);
     }
 
     /**

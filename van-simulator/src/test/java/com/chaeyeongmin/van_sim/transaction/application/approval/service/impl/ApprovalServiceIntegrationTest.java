@@ -130,7 +130,7 @@ class ApprovalServiceIntegrationTest {
             String cardLast4
     ) {
         return ApprovalCommand.of(
-                "2301-20260808-9999-" + posTrxSuffix,
+                "2301-20260808-9999-" + posTrxSuffix + "-01",
                 1,
                 amount,
                 cardBin,

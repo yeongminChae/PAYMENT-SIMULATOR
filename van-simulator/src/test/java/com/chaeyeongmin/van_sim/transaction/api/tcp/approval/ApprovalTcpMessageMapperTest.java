@@ -83,7 +83,7 @@ class ApprovalTcpMessageMapperTest {
                 "1",
                 "APPROVAL",
                 "REQ-TEST-001",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000,
                 "1234567812345678",
@@ -98,7 +98,7 @@ class ApprovalTcpMessageMapperTest {
     ) {
         return new ApprovalResult(
                 "VAN-TEST-001",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 status,
                 approvalNo,

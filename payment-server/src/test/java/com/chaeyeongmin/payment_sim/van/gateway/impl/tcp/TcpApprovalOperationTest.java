@@ -59,7 +59,7 @@ class TcpApprovalOperationTest {
     void 기존_승인요청을_TCP_승인전문으로_변환하고_APPROVED_응답을_업무응답으로_변환한다() throws Exception {
         // given
         VanApproveRequest request = VanApproveRequest.builder()
-                .posTrx("2301-20260808-9999-0001")
+                .posTrx("2301-20260808-9999-0001-01")
                 .attemptSeq(1)
                 .amount(10_000)
                 .pan("1234567812345678")
@@ -71,7 +71,7 @@ class TcpApprovalOperationTest {
         VanApprovalTcpResponse tcpResponse = new VanApprovalTcpResponse(
                 "1",
                 "APPROVAL_RESPONSE",
-                "APPROVAL-2301-20260808-9999-0001-1",
+                "APPROVAL-2301-20260808-9999-0001-01-1",
                 request.posTrx(),
                 request.attemptSeq(),
                 "VAN-TCP-001",
@@ -97,7 +97,7 @@ class TcpApprovalOperationTest {
 
         assertThat(tcpRequest.protocolVersion()).isEqualTo("1");
         assertThat(tcpRequest.messageType()).isEqualTo("APPROVAL");
-        assertThat(tcpRequest.requestId()).isEqualTo("APPROVAL-2301-20260808-9999-0001-1");
+        assertThat(tcpRequest.requestId()).isEqualTo("APPROVAL-2301-20260808-9999-0001-01-1");
         assertThat(tcpRequest.posTrx()).isEqualTo(request.posTrx());
         assertThat(tcpRequest.attemptSeq()).isEqualTo(request.attemptSeq());
         assertThat(tcpRequest.amount()).isEqualTo(request.amount());
@@ -121,7 +121,7 @@ class TcpApprovalOperationTest {
     void TCP_응답_timeout이면_timeout으로_변환한다() {
         // given
         VanApproveRequest request = VanApproveRequest.builder()
-                .posTrx("2301-20260808-9999-0002")
+                .posTrx("2301-20260808-9999-0002-01")
                 .attemptSeq(1)
                 .amount(10_000)
                 .pan("1234567812345678")
@@ -144,7 +144,7 @@ class TcpApprovalOperationTest {
     @Test
     void TCP_request_not_sent이면_request_not_sent로_변환한다() {
         VanApproveRequest request = VanApproveRequest.builder()
-                .posTrx("2301-20260808-9999-0003")
+                .posTrx("2301-20260808-9999-0003-01")
                 .attemptSeq(1)
                 .amount(10_000)
                 .pan("1234567812345678")

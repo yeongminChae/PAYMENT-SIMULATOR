@@ -38,10 +38,10 @@ class PaymentControllerCancelInquiryTest {
                 new PaymentApiResponseMapper()
         );
 
-        CancelInquiryRequest request = new CancelInquiryRequest("2301-20260808-9999-0002");
+        CancelInquiryRequest request = new CancelInquiryRequest("2301-20260808-9999-0002-01");
         CancelResponse serviceResponse = CancelResponse.retryLater(
                 request.posTrx(),
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1
         );
         when(cancelInquiryService.inquire(request)).thenReturn(serviceResponse);

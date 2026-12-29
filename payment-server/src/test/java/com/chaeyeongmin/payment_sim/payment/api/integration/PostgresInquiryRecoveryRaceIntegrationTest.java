@@ -48,7 +48,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 class PostgresInquiryRecoveryRaceIntegrationTest {
 
-    private static final String POS_TRX = "R6P13-INQUIRY-RECOVERY-001";
+    // R6P13-INQUIRY-RECOVERY-001은 승인과 조회의 거래번호 검사를 통과해야 한다.
+    private static final String POS_TRX = "2376-20261001-9876-0008-01";
 
     private static final int AMOUNT = 10000;
     private static final String PAN = "4242424242424242";

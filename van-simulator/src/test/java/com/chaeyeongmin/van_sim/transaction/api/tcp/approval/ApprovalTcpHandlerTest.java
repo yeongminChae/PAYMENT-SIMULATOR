@@ -127,20 +127,20 @@ class ApprovalTcpHandlerTest {
      */
     private static Stream<Arguments> invalidRequests() {
         return Stream.of(
-                Arguments.of("unsupported protocolVersion", requestWith("2", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "2812")),
-                Arguments.of("invalid messageType", requestWith("1", "INQUIRY", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "2812")),
-                Arguments.of("blank requestId", requestWith("1", "APPROVAL", "  ", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "2812")),
+                Arguments.of("unsupported protocolVersion", requestWith("2", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "2812")),
+                Arguments.of("invalid messageType", requestWith("1", "INQUIRY", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "2812")),
+                Arguments.of("blank requestId", requestWith("1", "APPROVAL", "  ", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "2812")),
                 Arguments.of("blank posTrx", requestWith("1", "APPROVAL", "REQ-001", "  ", 1, 10_000, "1234567812345678", "2812")),
                 Arguments.of("invalid posTrx format", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-1", 1, 10_000, "1234567812345678", "2812")),
-                Arguments.of("invalid posTrx date", requestWith("1", "APPROVAL", "REQ-001", "2301-20260230-9999-0001", 1, 10_000, "1234567812345678", "2812")),
-                Arguments.of("zero attemptSeq", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 0, 10_000, "1234567812345678", "2812")),
-                Arguments.of("negative amount", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, -1, "1234567812345678", "2812")),
-                Arguments.of("null pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, null, "2812")),
-                Arguments.of("short pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "12345678", "2812")),
-                Arguments.of("non-digit pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "123456781234567X", "2812")),
-                Arguments.of("invalid expiry length", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "281")),
-                Arguments.of("invalid expiry month", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "2813")),
-                Arguments.of("non-digit expiry", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001", 1, 10_000, "1234567812345678", "28A2"))
+                Arguments.of("invalid posTrx date", requestWith("1", "APPROVAL", "REQ-001", "2301-20260230-9999-0001-01", 1, 10_000, "1234567812345678", "2812")),
+                Arguments.of("zero attemptSeq", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 0, 10_000, "1234567812345678", "2812")),
+                Arguments.of("negative amount", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, -1, "1234567812345678", "2812")),
+                Arguments.of("null pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, null, "2812")),
+                Arguments.of("short pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "12345678", "2812")),
+                Arguments.of("non-digit pan", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "123456781234567X", "2812")),
+                Arguments.of("invalid expiry length", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "281")),
+                Arguments.of("invalid expiry month", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "2813")),
+                Arguments.of("non-digit expiry", requestWith("1", "APPROVAL", "REQ-001", "2301-20260808-9999-0001-01", 1, 10_000, "1234567812345678", "28A2"))
         );
     }
 
@@ -153,7 +153,7 @@ class ApprovalTcpHandlerTest {
                 "1",
                 "APPROVAL",
                 "REQ-001",
-                "2301-20260808-9999-0001",
+                "2301-20260808-9999-0001-01",
                 1,
                 10_000,
                 "1234567812345678",

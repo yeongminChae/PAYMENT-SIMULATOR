@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ApprovalScenarioRegistryImplTest {
 
-    private static final String POS_TRX = "2301-20260808-9999-0001";
+    private static final String POS_TRX = "2301-20260808-9999-0001-01";
 
     private ApprovalScenarioRegistry registry;
 

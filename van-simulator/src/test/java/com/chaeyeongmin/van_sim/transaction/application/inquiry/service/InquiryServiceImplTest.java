@@ -34,9 +34,9 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class InquiryServiceImplTest {
 
-    private static final String POS_TRX = "2301-20260808-9999-0001";
-    private static final String CANCEL_POS_TRX = "2301-20260808-9999-0002";
-    private static final String REVERSAL_POS_TRX = "2301-20260808-9999-0003";
+    private static final String POS_TRX = "2301-20260808-9999-0001-01";
+    private static final String CANCEL_POS_TRX = "2301-20260808-9999-0002-01";
+    private static final String REVERSAL_POS_TRX = "2301-20260808-9999-0003-01";
     private static final int ATTEMPT_SEQ = 1;
     private static final LocalDateTime PROCESSED_AT =
             LocalDateTime.of(2026, 8, 27, 10, 0);

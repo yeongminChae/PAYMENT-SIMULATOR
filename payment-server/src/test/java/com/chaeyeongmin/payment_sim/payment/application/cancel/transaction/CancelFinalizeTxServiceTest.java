@@ -60,8 +60,8 @@ class CancelFinalizeTxServiceTest {
         );
 
         baseReq = new CancelRequest(
-                "2376-20260519-9991-2001",
-                "2376-20260519-9991-1001",
+                "2376-20260519-9991-2001-01",
+                "2376-20260519-9991-1001-01",
                 1,
                 "4242424242424242"
         );
@@ -202,8 +202,8 @@ class CancelFinalizeTxServiceTest {
     @DisplayName("취소 성공 확정 시 CANCEL_FINALIZED 이벤트를 기록한다")
     void applyVanResult_vanCancelled_shouldLogFinalizedEvent() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3004",
-                "2376-20260521-9991-1004",
+                "2376-20260521-9991-3004-01",
+                "2376-20260521-9991-1004-01",
                 1,
                 "4242424242424242"
         );

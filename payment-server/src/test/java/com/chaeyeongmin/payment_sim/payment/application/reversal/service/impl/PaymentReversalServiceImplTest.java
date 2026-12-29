@@ -62,9 +62,9 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 class PaymentReversalServiceImplTest {
 
-    private static final String ORIGINAL_POS_TRX = "2376-20260806-9911-5401";
-    private static final String REVERSAL_POS_TRX = "2376-20260806-9911-6401";
-    private static final String REVERSAL_POS_TRX_2 = "2376-20260806-9911-6402";
+    private static final String ORIGINAL_POS_TRX = "2376-20260806-9911-5401-01";
+    private static final String REVERSAL_POS_TRX = "2376-20260806-9911-6401-01";
+    private static final String REVERSAL_POS_TRX_2 = "2376-20260806-9911-6402-01";
     private static final int ORIGINAL_ATTEMPT_SEQ = 1;
     private static final int AMOUNT = 10_000;
     private static final String REVERSAL_APPROVAL_NO = "R888000001";
@@ -154,7 +154,7 @@ class PaymentReversalServiceImplTest {
         assertThatThrownBy(() ->
                 reversalService.reverse(new ReversalRequest(
                         REVERSAL_POS_TRX,
-                        "2376-20260806-9911-5402",
+                        "2376-20260806-9911-5402-01",
                         ORIGINAL_ATTEMPT_SEQ
                 ))
         )
@@ -258,7 +258,7 @@ class PaymentReversalServiceImplTest {
 
         try {
             for (int i = 0; i < requestCount; i++) {
-                String reversalPosTrx = "2376-20260806-9911-65%02d".formatted(i);
+                String reversalPosTrx = "2376-20260806-9911-65%02d-01".formatted(i);
                 futures.add(executor.submit(reversalTask(ready, start, reversalPosTrx)));
             }
 

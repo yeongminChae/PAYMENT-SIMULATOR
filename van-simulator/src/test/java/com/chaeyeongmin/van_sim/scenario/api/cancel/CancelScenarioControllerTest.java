@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class CancelScenarioControllerTest {
 
-    private static final String CANCEL_POS_TRX = "2301-20260808-9999-0001";
+    private static final String CANCEL_POS_TRX = "2301-20260808-9999-0001-01";
 
     @Autowired
     private MockMvc mockMvc;

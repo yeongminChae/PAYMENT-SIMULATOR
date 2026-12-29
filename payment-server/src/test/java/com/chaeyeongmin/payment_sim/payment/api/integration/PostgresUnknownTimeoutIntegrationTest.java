@@ -62,7 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 })
 class PostgresUnknownTimeoutIntegrationTest {
 
-    private static final String POS_TRX = "2376-20260806-9911-3301";
+    private static final String POS_TRX = "2376-20260806-9911-3301-01";
     private static final int AMOUNT = 10000;
     private static final String PAN = "4242424242424242";
     private static final String EXPIRY_YY_MM = "2812";

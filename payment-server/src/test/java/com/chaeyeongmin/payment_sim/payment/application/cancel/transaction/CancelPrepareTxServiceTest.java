@@ -78,8 +78,8 @@ class CancelPrepareTxServiceTest {
                 .thenReturn(Optional.of(0));
 
         baseReq = new CancelRequest(
-                "2376-20260519-9991-2001",
-                "2376-20260519-9991-1001",
+                "2376-20260519-9991-2001-01",
+                "2376-20260519-9991-1001-01",
                 1,
                 "4242424242424242"
         );
@@ -132,8 +132,8 @@ class CancelPrepareTxServiceTest {
     @DisplayName("원거래가 승인 상태가 아니면 CANCEL_NOT_ALLOWED 이벤트를 기록한다")
     void prepare_originalNotApproved_shouldLogCancelNotAllowed() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3003",
-                "2376-20260521-9991-1003",
+                "2376-20260521-9991-3003-01",
+                "2376-20260521-9991-1003-01",
                 1,
                 "4242424242424242"
         );
@@ -309,8 +309,8 @@ class CancelPrepareTxServiceTest {
     @DisplayName("같은 cancel posTrx가 있으면 원거래 조회 전에 CONFLICT를 반환한다")
     void prepare_sameCancelPosTrxExists_shouldThrowConflict_beforeOriginalLookup() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3001",
-                "2376-20260521-9991-1001",
+                "2376-20260521-9991-3001-01",
+                "2376-20260521-9991-1001-01",
                 1,
                 "4242424242424242"
         );
@@ -348,8 +348,8 @@ class CancelPrepareTxServiceTest {
     @DisplayName("이미 사용된 cancel posTrx와 카드 불일치가 함께 있으면 posTrx 충돌을 우선한다")
     void prepare_usedCancelPosTrxWithDifferentCard_shouldPrioritizePosTrxConflict() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3001",
-                "2376-20260521-9991-1001",
+                "2376-20260521-9991-3001-01",
+                "2376-20260521-9991-1001-01",
                 1,
                 "4111111111111111"
         );
@@ -376,14 +376,14 @@ class CancelPrepareTxServiceTest {
     @DisplayName("같은 cancel posTrx를 다른 original에 재사용하면 원거래 조회 전에 CONFLICT를 반환한다")
     void prepare_sameCancelPosTrxDifferentOriginal_shouldThrowConflict_beforeOriginalLookup() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3001",
-                "2376-20260521-9991-1002",
+                "2376-20260521-9991-3001-01",
+                "2376-20260521-9991-1002-01",
                 1,
                 "4242424242424242"
         );
         PaymentCancel existing = new PaymentCancel(
                 request.posTrx(),
-                "2376-20260521-9991-1001",
+                "2376-20260521-9991-1001-01",
                 1,
                 CancelStatus.CANCELLED,
                 "VAN-CANCEL-EXISTING",
@@ -595,8 +595,8 @@ class CancelPrepareTxServiceTest {
     @DisplayName("신규 취소 준비가 성공하면 PENDING 생성 이벤트를 기록한다")
     void prepare_newRequest_shouldLogPendingCreatedEvent() {
         CancelRequest request = cancelRequest(
-                "2376-20260521-9991-3004",
-                "2376-20260521-9991-1004",
+                "2376-20260521-9991-3004-01",
+                "2376-20260521-9991-1004-01",
                 1,
                 "4242424242424242"
         );

@@ -62,7 +62,7 @@ class TcpVanGatewayTest {
     @Test
     void approve는_approvalOperation에_위임한다() {
         VanApproveRequest request = VanApproveRequest.builder()
-                .posTrx("2301-20260808-9999-0001")
+                .posTrx("2301-20260808-9999-0001-01")
                 .attemptSeq(1)
                 .amount(10_000)
                 .pan("1234567812345678")
@@ -95,7 +95,7 @@ class TcpVanGatewayTest {
     void inquiry는_inquiryOperation에_위임한다() {
         VanInquiryRequest request = VanInquiryRequest.builder()
                 .targetType(VanInquiryTargetType.APPROVAL)
-                .targetTrxNo("2301-20260808-9999-0101")
+                .targetTrxNo("2301-20260808-9999-0101-01")
                 .targetAttemptSeq(1)
                 .vanTrxId("STORED-VAN-TRX")
                 .cardLast4("4242")
@@ -123,8 +123,8 @@ class TcpVanGatewayTest {
     @Test
     void cancel은_cancelOperation에_위임한다() {
         VanCancelRequest request = VanCancelRequest.builder()
-                .posTrx("2301-20260808-9999-0201")
-                .originalPosTrx("2301-20260808-9999-0101")
+                .posTrx("2301-20260808-9999-0201-01")
+                .originalPosTrx("2301-20260808-9999-0101-01")
                 .originalAttemptSeq(1)
                 .amount(10_000)
                 .approvalNo("APPROVAL-CANCEL-001")
@@ -153,8 +153,8 @@ class TcpVanGatewayTest {
     @Test
     void reversal은_reversalOperation에_위임한다() {
         VanReversalRequest request = VanReversalRequest.builder()
-                .reversalPosTrx("2301-20260808-9999-0301")
-                .originalPosTrx("2301-20260808-9999-0101")
+                .reversalPosTrx("2301-20260808-9999-0301-01")
+                .originalPosTrx("2301-20260808-9999-0101-01")
                 .originalAttemptSeq(1)
                 .amount(10_000)
                 .build();

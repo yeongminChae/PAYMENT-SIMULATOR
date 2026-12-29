@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class CancelRequestValidatorTest {
 
-    private static final String VALID_POS_TRX = "2376-20260519-9991-2001";
-    private static final String VALID_ORIGINAL_POS_TRX = "2376-20260519-9991-1001";
+    private static final String VALID_POS_TRX = "2376-20260519-9991-2001-01";
+    private static final String VALID_ORIGINAL_POS_TRX = "2376-20260519-9991-1001-01";
     private static final int VALID_ORIGINAL_ATTEMPT_SEQ = 1;
     private static final String VALID_CARD_NO = "4111111111111111";
     private static final String INVALID_CARD_MESSAGE = "INVALID_CARD";

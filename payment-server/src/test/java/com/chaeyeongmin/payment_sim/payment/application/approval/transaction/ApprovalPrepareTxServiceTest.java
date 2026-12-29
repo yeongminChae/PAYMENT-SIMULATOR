@@ -54,7 +54,7 @@ class ApprovalPrepareTxServiceTest {
 
     @Test
     void 신규_승인이면_PROCESSING_attempt와_external_info를_생성한다() {
-        String trx = "2376-20260828-9991-0000";
+        String trx = "2376-20260828-9991-0000-01";
         ApproveRequest request = new ApproveRequest(
                 trx,
                 10000,
@@ -101,7 +101,7 @@ class ApprovalPrepareTxServiceTest {
     @Test
     void request_not_sent이면_잠근_PROCESSING_attempt와_external_info를_함께_정리한다() {
         ApprovalPrepareResult prepared = ApprovalPrepareResult.created(
-                "2376-20260828-9991-0001",
+                "2376-20260828-9991-0001-01",
                 2,
                 CardIdentity.unknown("41111111", "1111")
         );
@@ -122,7 +122,7 @@ class ApprovalPrepareTxServiceTest {
     @Test
     void request_not_sent정리_시점에_더는_PROCESSING이_아니면_삭제하지_않는다() {
         ApprovalPrepareResult prepared = ApprovalPrepareResult.created(
-                "2376-20260828-9991-0002",
+                "2376-20260828-9991-0002-01",
                 1,
                 CardIdentity.unknown("41111111", "1111")
         );
