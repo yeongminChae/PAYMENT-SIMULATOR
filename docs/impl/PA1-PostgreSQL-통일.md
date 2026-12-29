@@ -110,6 +110,6 @@
 | PA1-09 | VAN 테스트 정리 (`VanSimulatorApplicationTest` 이전 · 합치기) | 테스트 | `van-simulator/src/test/…` | Codex | 08 | 완료 | `245c3ba`. 기동 테스트 2개 합침 |
 | PA1-10 | README 실행 방법, 00 D11 "해결 (PA1)" 표시 | 문서 | `README.md` · `docs/phase2/00-플랫폼-차이.md` | Codex | 02 ~ 09 | 완료 | `ae1ad33` |
 | PA1-11 | 검증: `./gradlew build`, `grep sqlite` · `@Profile("postgres")` 0, 로컬 기동 · Recovery 로그 | 검증 | 3장 완료 기준 | Claude | 02 ~ 10 | 완료 | 2026-12-24: build 통과(Payment 510 · VAN 161), grep 0, 로컬 기동 · 승인 · Recovery 1분 주기 · `down -v` 재기동 확인 |
-| PA1-07b | 유니크 충돌 시 500 수정 + 회귀 테스트 `PendingInsertConflictIntegrationTest` | 버그 | `PaymentCancelMapper.xml` · `PaymentReversalMapper.xml` 등 | **사용자** (직접 코딩) | 07 | 대기 | 사용자 결정 2026-12-24. 수정 방향은 사용자가 고름 |
+| PA1-07b | 유니크 충돌 시 500 수정 + 회귀 테스트 `PendingInsertConflictIntegrationTest` | 버그 | `PaymentCancelRepositoryImpl` · `PaymentReversalRepositoryImpl` | Codex | 07 | 완료 | `f88cb22`. savepoint(`NESTED`) 방식 (사용자 결정 2026-12-28), Codex 구현 (사용자 결정 2026-12-29). build 통과(Payment 512 · VAN 161). **PA5로 넘김:** 같은 취소 번호를 서로 다른 원거래에 동시에 쓰면 진 쪽 첫 응답이 `RETRY_LATER` (재시도하면 `CONFLICT`). 취소는 충돌 뒤 취소 번호로 재조회하는 코드가 없고, 망취소는 MyBatis 로컬 캐시가 앞선 조회 결과를 돌려준다 (조회에 `flushCache="true"`를 넣으면 `CONFLICT` 확인) |
 | PA1-12 | eval 보고서 | 문서 | `docs/eval/PA1-PostgreSQL-통일.md` | Claude | 11, 07b | 대기 | S0-07 템플릿 |
 | PA1-13 | PR (`[PA1] PostgreSQL 통일 · Recovery 기본 켜기`) | 운영 | `feature/pa1-postgres` → `develop` | 사용자 | 12 | 대기 | 다음 단계 PA2 프로그램 목록을 이때 만든다 |
